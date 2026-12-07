@@ -17,6 +17,69 @@ class Utils {
     }
 
     /**
+     * Parses a table file with Papa Parse, also accepting Excel workbooks.
+     * Excel files are detected by their content (not their name), so an
+     * .xlsx saved as "something.csv" still works. The first sheet is used.
+     * SheetJS is loaded on demand, only when an Excel file is opened.
+     *
+     * @param {File} file
+     * @param {Object} papaOptions Papa Parse options (header, skipEmptyLines, ...)
+     * @returns {Promise<Object>} Papa Parse results ({data, meta, errors})
+     */
+    static async parseTable(file, papaOptions = {}) {
+        let source = file;
+        if (await Utils.isExcelFile(file)) {
+            const XLSX = await Utils.loadSheetJS();
+            const workbook = XLSX.read(await file.arrayBuffer(), {type: 'array'});
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            source = XLSX.utils.sheet_to_csv(sheet, {blankrows: false});
+        }
+        return new Promise((resolve, reject) => {
+            Papa.parse(source, {
+                ...papaOptions,
+                complete: resolve,
+                error: reject
+            });
+        });
+    }
+
+    /**
+     * True if the file is an Excel workbook: .xlsx (a zip, starts with "PK")
+     * or legacy .xls (OLE2, starts with D0 CF 11 E0).
+     *
+     * @param {File} file
+     * @returns {Promise<boolean>}
+     */
+    static async isExcelFile(file) {
+        const bytes = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+        const isZip = bytes[0] === 0x50 && bytes[1] === 0x4B && bytes[2] === 0x03 && bytes[3] === 0x04;
+        const isOle = bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0;
+        return isZip || isOle;
+    }
+
+    /**
+     * Loads the SheetJS library once, on first use.
+     *
+     * @returns {Promise<Object>} The global XLSX object
+     */
+    static loadSheetJS() {
+        if (window.XLSX) return Promise.resolve(window.XLSX);
+        if (!Utils._sheetJsPromise) {
+            Utils._sheetJsPromise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+                script.onload = () => resolve(window.XLSX);
+                script.onerror = () => {
+                    Utils._sheetJsPromise = null;
+                    reject(new Error('Could not load the Excel reader. Save the file as CSV and try again.'));
+                };
+                document.head.appendChild(script);
+            });
+        }
+        return Utils._sheetJsPromise;
+    }
+
+    /**
      * Generates a unique filename from a URL, handling duplicates
      *
      * @param {string} url - The image URL

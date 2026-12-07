@@ -357,24 +357,15 @@ class CsvDataSource extends BaseDataSource {
      * @returns {Promise<Object>} Promise resolving to and object with headers and rows
      */
     async load(file) {
-        return new Promise((resolve, reject) => {
-            Papa.parse(file, {
-                header: true,
-                complete: (results) => {
-                    this.clear();
-                    this.data = results.data;
-                    this.headers = [...this.headers, ...results.meta.fields];
+        const results = await Utils.parseTable(file, {header: true});
+        this.clear();
+        this.data = results.data;
+        this.headers = [...this.headers, ...results.meta.fields];
 
-                    resolve({
-                        headers: this.headers,
-                        rows: this.data
-                    });
-                },
-                error: (error) => {
-                    reject(error);
-                }
-            });
-        });
+        return {
+            headers: this.headers,
+            rows: this.data
+        };
     }
 }
 

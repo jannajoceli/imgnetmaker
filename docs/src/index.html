@@ -11,12 +11,12 @@
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
-  <script src="js/util.js"></script>
+  <script src="js/util.js?v=2026-12-07b"></script>
   <script src="js/events.js"></script>
-  <script src="js/model.js?v=2026-12-07"></script>
+  <script src="js/model.js?v=2026-12-07b"></script>
   <script src="js/view.js"></script>
   <script src="js/network.js"></script>
-  <script src="js/network-widget.js"></script>
+  <script src="js/network-widget.js?v=2026-12-07b"></script>
   <script src="js/app.js"></script>
 
   <link rel="stylesheet" href="css/app.css">
@@ -62,7 +62,7 @@
 
           <div id="fetchWidgetSelectCsv" class="box">
             <label for="csvFile" class="button">Upload CSV</label>
-            <input type="file" id="csvFile" accept=".csv">
+            <input type="file" id="csvFile" accept=".csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
             <span id="fileName"></span>
           </div>
 
@@ -79,7 +79,7 @@
         <div id="processNetworkWrapper" class="inputWrapper hide show-mode-network show-stage-start show-stage-network">
           <div class="box">
             <label for="networkDataFile" class="button">Upload CSV or JSON</label>
-            <input type="file" id="networkDataFile" accept=".csv,.json,text/csv,application/json">
+            <input type="file" id="networkDataFile" accept=".csv,.json,text/csv,application/json,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
             <span id="networkDataName"></span>
           </div>
         </div>
@@ -141,7 +141,7 @@
 
           <div class="network-row hide show-stage-source-folder">
             <label for="networkMetaFile" class="button">Add metadata CSV</label>
-            <input type="file" id="networkMetaFile" accept=".csv">
+            <input type="file" id="networkMetaFile" accept=".csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
             <span id="networkMetaName"></span>
             <div id="networkMetaColumnWrapper" class="input-wrapper input-wrapper-select hide">
               <label for="networkMetaColumn">Column with the image filename or ID</label>

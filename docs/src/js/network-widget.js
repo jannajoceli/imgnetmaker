@@ -138,12 +138,9 @@ class NetworkWidget extends BaseWidgetClass {
                 .then(text => done(NetworkWidget.rowsFromJson(JSON.parse(text))))
                 .catch(error => this.log('Could not read the JSON file', error));
         } else {
-            Papa.parse(file, {
-                header: true,
-                skipEmptyLines: true,
-                complete: (results) => done(results.data),
-                error: (error) => this.log('Could not read the CSV file', error)
-            });
+            Utils.parseTable(file, {header: true, skipEmptyLines: true})
+                .then(results => done(results.data))
+                .catch(error => this.log('Could not read the file', error));
         }
     }
 
@@ -269,10 +266,7 @@ class NetworkWidget extends BaseWidgetClass {
         const file = input.files[0];
         document.getElementById('networkMetaName').textContent = file.name;
 
-        Papa.parse(file, {
-            header: true,
-            skipEmptyLines: true,
-            complete: (results) => {
+        Utils.parseTable(file, {header: true, skipEmptyLines: true}).then((results) => {
                 this.metaRows = results.data;
                 const select = document.getElementById('networkMetaColumn');
                 select.innerHTML = '';
@@ -294,9 +288,7 @@ class NetworkWidget extends BaseWidgetClass {
                 if (best) select.value = best;
                 document.getElementById('networkMetaColumnWrapper').classList.remove('hide');
                 this.joinMetadata();
-            },
-            error: (error) => this.log('Could not read the metadata CSV', error)
-        });
+        }).catch((error) => this.log('Could not read the metadata file', error));
         input.value = '';
     }
 
