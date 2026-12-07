@@ -74,6 +74,20 @@ class RequestModule {
     reset() {
         this.stopFlag = false;
         this.usedFilenames = new Set();
+        this.corsBlockedHosts = new Set();
+    }
+
+    /**
+     * Builds the proxy URL used when an image host blocks cross-origin requests (CORS).
+     * wsrv.nl is the free, open-source images.weserv.nl service; it returns the image
+     * with an Access-Control-Allow-Origin header. n=-1 keeps every frame of animated GIF/WebP.
+     * To use your own proxy (e.g. a Cloudflare Worker), change PROXY_TEMPLATE.
+     *
+     * @param {String} url The original image URL
+     * @returns {String}
+     */
+    static proxyUrl(url) {
+        return RequestModule.PROXY_TEMPLATE.replace('{url}', encodeURIComponent(url));
     }
 
     /**
@@ -102,25 +116,21 @@ class RequestModule {
      *                          - thumbnail
      */
     async fetchHttp(nodeData) {
-        let response;
-        try {
-            response = await fetch(nodeData.seed);
-        }
-        catch (error) {
-             if (error instanceof TypeError) {
-                 throw new NetworkError(nodeData.seed);
-             } else {
-                 // Re-throw other errors
-                 throw error;
-             }
-        }
+        // Candidate URLs: the original first, then platform-specific alternatives
+        // (e.g. Pinterest's 736x copy when the "originals" file is missing)
+        const candidates = [nodeData.seed, ...RequestModule.alternativeUrls(nodeData.seed)];
 
-        if (!response) {
-            throw new Error('Response error');
+        let response;
+        for (const url of candidates) {
+            response = await this.fetchWithFallback(url, nodeData);
+            if (response.ok) break;
+            if (response.status !== 404 && response.status !== 403) break; // only retry "not found"-type errors
         }
 
         if (!response.ok) {
-            throw new HTTPError(response);
+            const error = new HTTPError(response);
+            error.url = nodeData.fetchedUrl || nodeData.seed; // report the image URL, not the proxy URL
+            throw error;
         }
 
         nodeData.blob = await response.blob();
@@ -128,6 +138,78 @@ class RequestModule {
         nodeData.thumbnail = await Utils.createThumbnailFromBlob(nodeData.blob);
 
         return nodeData;
+    }
+
+    /**
+     * Fetches a URL directly; if the host blocks cross-origin requests (CORS),
+     * retries through the image proxy. Hosts that fail once are sent straight
+     * to the proxy for the rest of the batch.
+     *
+     * @param {String} url
+     * @param {Object} nodeData Receives fetchedVia ('direct' | 'proxy') and fetchedUrl
+     * @returns {Response}
+     */
+    async fetchWithFallback(url, nodeData) {
+        let host = '';
+        try { host = new URL(url).hostname; } catch (e) { /* invalid URL: let fetch report it */ }
+
+        if (!this.corsBlockedHosts.has(host)) {
+            try {
+                const response = await fetch(url);
+                nodeData.fetchedVia = 'direct';
+                nodeData.fetchedUrl = url;
+                return response;
+            }
+            catch (error) {
+                if (!(error instanceof TypeError)) throw error;
+                // TypeError = network or CORS failure (e.g. i.pinimg.com sends no
+                // Access-Control-Allow-Origin header). Remember the host, use the proxy.
+                if (host) this.corsBlockedHosts.add(host);
+            }
+        }
+
+        try {
+            const response = await fetch(RequestModule.proxyUrl(url));
+            nodeData.fetchedVia = 'proxy';
+            nodeData.fetchedUrl = url;
+            return response;
+        }
+        catch (error) {
+            if (error instanceof TypeError) throw new NetworkError(url);
+            throw error;
+        }
+    }
+
+    /**
+     * Platform-specific alternative URLs to try when the given one returns 404/403.
+     *
+     * Pinterest (as exported by Zeeschuimer / 4CAT): image_url is Pinterest's own
+     * "orig" image (imageSpec_orig.url or images.orig.url) for pins captured from JSON,
+     * or the <img src> thumbnail (often /236x/) for pins captured from page HTML.
+     * Pinterest's CDN stores the same file name under several size folders
+     * (originals, 736x, 564x, 474x, 236x, ...), but the "orig" copy is sometimes
+     * missing, and the resized copies are JPEGs even when the original is a PNG.
+     * So: try 736x with the same extension, then 736x and 564x as .jpg.
+     * Add further platforms here as their URL syntax is mapped.
+     *
+     * @param {String} url
+     * @returns {String[]}
+     */
+    static alternativeUrls(url) {
+        const alts = [];
+        const pin = /^(https?:\/\/i\.pinimg\.com\/)(?:originals|\d+x(?:\d+)?(?:_RS)?)(\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]+)(\.\w+)?(?:[?#].*)?$/i.exec(url || '');
+        if (pin) {
+            const [, base, path, ext = '.jpg'] = pin;
+            const candidates = [
+                `${base}736x${path}${ext}`,
+                `${base}736x${path}.jpg`,
+                `${base}564x${path}.jpg`
+            ];
+            for (const candidate of candidates) {
+                if (candidate !== url && !alts.includes(candidate)) alts.push(candidate);
+            }
+        }
+        return alts;
     }
 
     /**
@@ -143,6 +225,8 @@ class RequestModule {
     }
 
 }
+
+RequestModule.PROXY_TEMPLATE = 'https://wsrv.nl/?url={url}&n=-1';
 
 class HTTPError extends Error {
   constructor(response) {

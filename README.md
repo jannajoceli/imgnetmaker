@@ -6,6 +6,9 @@ This repository contains tools and workflows for image network and context analy
 
 ImgNetMaker is a browser-based tool that turns image collections into network-ready data for visualising image networks in Gephi Lite and Gephi. 
 All processing happens locally in the browser; no files are uploaded.
+Some image hosts (e.g. Pinterest's i.pinimg.com) block downloads from other websites (CORS).
+For those, ImgNetMaker fetches the image through the open-source image proxy [wsrv.nl](https://wsrv.nl/),
+so only the image URL is sent there. To use your own proxy, change `RequestModule.PROXY_TEMPLATE` in `docs/src/js/model.js`.
 
 Converts your CSV and/or image folder into network-ready data for visualising image networks with Gephi Lite. 
 It downloads the images when a CSV is provided, pairing each image with its metadata, and adding two fields:
