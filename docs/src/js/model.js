@@ -416,7 +416,7 @@ class CsvDataSource extends BaseDataSource {
      * @returns {Promise<Object>} Promise resolving to and object with headers and rows
      */
     async load(file) {
-        const results = await Utils.parseTable(file, {header: true});
+        const results = await Utils.parseTable(file, {header: true, skipEmptyLines: 'greedy'});
         this.clear();
         this.data = results.data;
         this.headers = [...this.headers, ...results.meta.fields];
