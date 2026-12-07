@@ -17,6 +17,21 @@ class Utils {
     }
 
     /**
+     * Splits a cell holding several URLs ("url1,url2", "url1; url2", "url1 url2")
+     * into a list. Splits only where the next part starts with http(s)://,
+     * so commas inside a URL are kept.
+     *
+     * @param {String} value
+     * @returns {String[]}
+     */
+    static splitUrls(value) {
+        return String(value || '')
+            .split(/[\s,;|]+(?=https?:\/\/)/i)
+            .map(v => v.trim().replace(/[,;|]+$/, ''))
+            .filter(Boolean);
+    }
+
+    /**
      * Parses a table file with Papa Parse, also accepting Excel workbooks.
      * Excel files are detected by their content (not their name), so an
      * .xlsx saved as "something.csv" still works. The first sheet is used.

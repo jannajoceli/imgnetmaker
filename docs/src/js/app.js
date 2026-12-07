@@ -92,16 +92,21 @@ class WebApp {
         let fetchSettings = this.pageWidget.fetchWidget.getSettings(data);
         const source = this.dataModule.getDataSource(data.sourceName);
 
-        // Cells with several image URLs (e.g. RedNote posts): one row per image
+        // Cells with several image URLs (e.g. RedNote carousels):
+        // keep the first image per post, or one row per image
         if (data.method === 'http' && source.splitMultiUrlRows) {
-            const split = source.splitMultiUrlRows(fetchSettings.column);
+            const mode = fetchSettings.multiImage || 'first';
+            const split = source.splitMultiUrlRows(fetchSettings.column, mode);
             if (split.posts) {
                 this.pageWidget.tableWidget.showData({headers: source.headers, rows: source.data});
+                const msg = mode === 'all'
+                    ? `Split ${split.posts} posts with several images into one row per image (${split.images} images).`
+                    : `Kept the first image of each post (${split.images} images); ${split.posts} posts had several.`;
                 this.eventBus.emit('app:log:add', Utils.createLogEntry('info',
-                    `Split ${split.posts} rows with several image URLs into ${split.images} image rows ` +
-                    `(see columns inm_image_index and inm_image_count).`));
+                    msg + ' See columns inm_image_index and inm_image_count.'));
             }
         }
+
         this.requestModule.process(source, fetchSettings);
     }
 

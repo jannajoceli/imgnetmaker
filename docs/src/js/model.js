@@ -328,6 +328,8 @@ class BaseDataSource {
     clear() {
         this.zip = null;
         this.data = [];
+        this.unsplitData = null;
+        this.unsplitColumn = null;
         this.headers = ["inm_status","inm_imgdataurl","inm_filename"];
     }
 
@@ -429,41 +431,55 @@ class CsvDataSource extends BaseDataSource {
 }
 
 /**
- * Splits rows whose URL column holds several URLs (e.g. RedNote's "image_urls",
- * "url1,url2,url3") into one row per image. Other columns are copied; the new
- * columns inm_image_index (1, 2, ...) and inm_image_count record the position.
+ * Handles rows whose URL column holds several URLs (e.g. RedNote's "image_urls",
+ * "url1,url2,url3", one cell per post).
  *
- * @param {BaseDataSource} source
+ * mode "first": keep only the first URL of each post (one image per post).
+ * mode "all":   one row per image; other columns are copied.
+ * Both add inm_image_index (position in the post) and inm_image_count (images in the post);
+ * "first" also keeps the post's full list in inm_all_image_urls.
+ *
  * @param {String} column
- * @returns {Object} {posts, images}: number of rows split and rows created
+ * @param {String} mode "first" or "all"
+ * @returns {Object} {posts, images}: number of rows with several URLs and image rows created
  */
-BaseDataSource.prototype.splitMultiUrlRows = function (column) {
-    const splitCell = (value) => String(value || '')
-        .split(/[\s,;|]+(?=https?:\/\/)/i)
-        .map(v => v.trim().replace(/[,;|]+$/, ''))
-        .filter(Boolean);
-
-    if (!this.data.some(row => splitCell(row[column]).length > 1)) {
+BaseDataSource.prototype.splitMultiUrlRows = function (column, mode = 'first') {
+    // Always start from the rows as loaded, so the choice can be changed and fetched again
+    const source = (this.unsplitData && this.unsplitColumn === column) ? this.unsplitData : this.data;
+    if (!source.some(row => Utils.splitUrls(row[column]).length > 1)) {
         return {posts: 0, images: 0};
     }
+    this.unsplitData = source;
+    this.unsplitColumn = column;
 
     let posts = 0;
     let images = 0;
     const rows = [];
-    for (const row of this.data) {
-        const urls = splitCell(row[column]);
+    for (const row of source) {
+        const urls = Utils.splitUrls(row[column]);
         if (urls.length > 1) posts++;
         if (!urls.length) {
             rows.push({...row, inm_image_index: '', inm_image_count: 0});
             continue;
         }
-        urls.forEach((url, i) => {
-            rows.push({...row, [column]: url, inm_image_index: i + 1, inm_image_count: urls.length});
+        if (mode === 'all') {
+            urls.forEach((url, i) => {
+                rows.push({...row, [column]: url, inm_image_index: i + 1, inm_image_count: urls.length});
+                images++;
+            });
+        } else {
+            // First image only; the full list stays in inm_all_image_urls
+            rows.push({...row, [column]: urls[0], inm_image_index: 1, inm_image_count: urls.length,
+                inm_all_image_urls: urls.join(',')});
             images++;
-        });
+        }
     }
     this.data = rows;
-    for (const header of ['inm_image_index', 'inm_image_count']) {
+    const added = mode === 'all'
+        ? ['inm_image_index', 'inm_image_count']
+        : ['inm_image_index', 'inm_image_count', 'inm_all_image_urls'];
+    this.headers = this.headers.filter(h => h !== 'inm_all_image_urls');
+    for (const header of added) {
         if (!this.headers.includes(header)) this.headers.push(header);
     }
     return {posts, images};

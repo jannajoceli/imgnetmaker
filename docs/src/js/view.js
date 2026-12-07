@@ -139,6 +139,12 @@ class FetchWidget extends BaseWidgetClass {
         )
 
         this.events.on('data:progress:step', (data) => this.updateProgress(data));
+        document.getElementById("urlColumn").addEventListener(
+            "change", () => this.updateMultiImageOption()
+        );
+        document.getElementById("multiImageMode").addEventListener(
+            "change", () => this.updateMultiImageOption()
+        );
 
     }
 
@@ -178,6 +184,7 @@ class FetchWidget extends BaseWidgetClass {
     getSettings(data) {
         if (data.method === 'http') {
             data.column = document.getElementById("urlColumn").value;
+            data.multiImage = document.getElementById("multiImageMode").value;
         }
         else if (data.method === 'thumbnail') {
             data.column = 'fileobject';
@@ -197,6 +204,35 @@ class FetchWidget extends BaseWidgetClass {
                 select.appendChild(option);
             }
         });
+
+        // Preselect an obvious image column (image_url, image_urls, ...)
+        const guess = data.headers.find(h => /^(image|img|media)_?urls?$/i.test(h))
+            || data.headers.find(h => /image.*url|thumbnail/i.test(h) && !/avatar/i.test(h));
+        if (guess) select.value = guess;
+
+        this.rows = data.rows || [];
+        this.updateMultiImageOption();
+    }
+
+    /**
+     * Show the "Posts with several images" choice only when the selected
+     * column has cells with more than one URL (e.g. RedNote carousels).
+     */
+    updateMultiImageOption() {
+        const column = document.getElementById("urlColumn").value;
+        const wrapper = document.getElementById("multiImageWrapper");
+        const rows = (this.rows || []).filter(row => row[column]);
+        const counts = rows.map(row => Utils.splitUrls(row[column]).length);
+        const multi = counts.filter(n => n > 1).length;
+
+        wrapper.hidden = !multi;
+        if (!multi) return;
+
+        const total = counts.reduce((a, b) => a + b, 0);
+        const mode = document.getElementById("multiImageMode").value;
+        document.getElementById("multiImageInfo").textContent = mode === 'all'
+            ? `${total} images from ${rows.length} posts`
+            : `${rows.length} images (${total} in total; ${multi} posts have several)`;
     }
 
     /**
