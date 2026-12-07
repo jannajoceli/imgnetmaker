@@ -116,28 +116,47 @@ class RequestModule {
      *                          - thumbnail
      */
     async fetchHttp(nodeData) {
-        // Candidate URLs: the original first, then platform-specific alternatives
-        // (e.g. Pinterest's 736x copy when the "originals" file is missing)
-        const candidates = [nodeData.seed, ...RequestModule.alternativeUrls(nodeData.seed)];
+        // Candidate URLs, in order:
+        // 1. preferred rewrites (https upgrade, RedNote's unsigned full-image URL)
+        // 2. the URL as given
+        // 3. platform-specific alternatives (e.g. Pinterest's 736x copy)
+        const candidates = [...new Set([
+            ...RequestModule.preferredUrls(nodeData.seed),
+            nodeData.seed,
+            ...RequestModule.alternativeUrls(nodeData.seed)
+        ])];
 
-        let response;
+        let response = null;
+        let lastError = null;
         for (const url of candidates) {
-            response = await this.fetchWithFallback(url, nodeData);
-            if (response.ok) break;
-            if (response.status !== 404 && response.status !== 403) break; // only retry "not found"-type errors
+            try {
+                response = await this.fetchWithFallback(url, nodeData);
+            } catch (error) {
+                lastError = error;
+                response = null;
+                continue;
+            }
+            if (!response.ok) {
+                lastError = new HTTPError(response);
+                lastError.url = url; // report the image URL, not the proxy URL
+                if (response.status === 429) break; // rate limited: don't hammer other variants
+                continue;
+            }
+
+            const blob = await response.blob();
+            try {
+                // Only accept files the browser can display (e.g. not HEIC in Chrome)
+                nodeData.thumbnail = await Utils.createThumbnailFromBlob(blob);
+            } catch (error) {
+                lastError = new Error(`Downloaded file is not a readable image: ${url}`);
+                continue;
+            }
+            nodeData.blob = blob;
+            nodeData.filename = this.uniqueFilename(nodeData);
+            return nodeData;
         }
 
-        if (!response.ok) {
-            const error = new HTTPError(response);
-            error.url = nodeData.fetchedUrl || nodeData.seed; // report the image URL, not the proxy URL
-            throw error;
-        }
-
-        nodeData.blob = await response.blob();
-        nodeData.filename = this.uniqueFilename(nodeData);
-        nodeData.thumbnail = await Utils.createThumbnailFromBlob(nodeData.blob);
-
-        return nodeData;
+        throw lastError || new NetworkError(nodeData.seed);
     }
 
     /**
@@ -178,6 +197,43 @@ class RequestModule {
             if (error instanceof TypeError) throw new NetworkError(url);
             throw error;
         }
+    }
+
+    /**
+     * URLs to try before the one given.
+     *
+     * - http:// on an https page: browsers block the request (mixed content),
+     *   so try https:// first.
+     * - RedNote / Xiaohongshu (as exported by Zeeschuimer): image_urls are signed,
+     *   expiring links on *.xhscdn.com (http://sns-webpic-qc.xhscdn.com/<time>/<signature>/<image id>!<style>)
+     *   that refuse requests from other websites. The same image id is served without
+     *   signature, with CORS, by ci.xiaohongshu.com; ?imageView2 converts it to JPEG
+     *   (many originals are HEIC, which Chrome cannot display) at REDNOTE_WIDTH pixels wide.
+     *
+     * @param {String} url
+     * @returns {String[]}
+     */
+    static preferredUrls(url) {
+        const urls = [];
+        let parsed;
+        try { parsed = new URL(url); } catch (e) { return urls; }
+
+        if (/(^|\.)xhscdn\.com$/i.test(parsed.hostname) && !/avatar/i.test(parsed.hostname)) {
+            // Strip the optional <time>/<signature>/ prefix and the !<style> suffix
+            const id = parsed.pathname
+                .replace(/^\/\d{12}\/[0-9a-f]{32}\//i, '/')
+                .replace(/!.*$/, '')
+                .replace(/^\/+/, '');
+            if (id) {
+                const width = RequestModule.REDNOTE_WIDTH ? `${RequestModule.REDNOTE_WIDTH}/` : '';
+                urls.push(`https://ci.xiaohongshu.com/${id}?imageView2/2/w/${width}format/jpg`);
+            }
+        }
+
+        if (parsed.protocol === 'http:' && typeof location !== 'undefined' && location.protocol === 'https:') {
+            urls.push('https:' + url.slice(5));
+        }
+        return urls;
     }
 
     /**
@@ -227,6 +283,9 @@ class RequestModule {
 }
 
 RequestModule.PROXY_TEMPLATE = 'https://wsrv.nl/?url={url}&n=-1';
+// Maximum width of RedNote images in pixels (images are never enlarged).
+// 1080 keeps files around 200 KB; set to 0 for full resolution (often 3000-4000 px, 1-2 MB each).
+RequestModule.REDNOTE_WIDTH = 1080;
 
 class HTTPError extends Error {
   constructor(response) {
@@ -368,6 +427,47 @@ class CsvDataSource extends BaseDataSource {
         };
     }
 }
+
+/**
+ * Splits rows whose URL column holds several URLs (e.g. RedNote's "image_urls",
+ * "url1,url2,url3") into one row per image. Other columns are copied; the new
+ * columns inm_image_index (1, 2, ...) and inm_image_count record the position.
+ *
+ * @param {BaseDataSource} source
+ * @param {String} column
+ * @returns {Object} {posts, images}: number of rows split and rows created
+ */
+BaseDataSource.prototype.splitMultiUrlRows = function (column) {
+    const splitCell = (value) => String(value || '')
+        .split(/[\s,;|]+(?=https?:\/\/)/i)
+        .map(v => v.trim().replace(/[,;|]+$/, ''))
+        .filter(Boolean);
+
+    if (!this.data.some(row => splitCell(row[column]).length > 1)) {
+        return {posts: 0, images: 0};
+    }
+
+    let posts = 0;
+    let images = 0;
+    const rows = [];
+    for (const row of this.data) {
+        const urls = splitCell(row[column]);
+        if (urls.length > 1) posts++;
+        if (!urls.length) {
+            rows.push({...row, inm_image_index: '', inm_image_count: 0});
+            continue;
+        }
+        urls.forEach((url, i) => {
+            rows.push({...row, [column]: url, inm_image_index: i + 1, inm_image_count: urls.length});
+            images++;
+        });
+    }
+    this.data = rows;
+    for (const header of ['inm_image_index', 'inm_image_count']) {
+        if (!this.headers.includes(header)) this.headers.push(header);
+    }
+    return {posts, images};
+};
 
 class FolderDataSource extends BaseDataSource {
 

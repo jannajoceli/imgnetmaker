@@ -95,6 +95,9 @@ class Utils {
             
             // Remove query parameters if they exist
             filename = filename.split('?')[0];
+
+            // Remove image-style suffixes such as RedNote's "!nc_n_webp_mw_1"
+            filename = filename.split('!')[0] || `image_${index}`;
             
             // Add extension if missing
             if (!filename.includes(".") || filename.endsWith(".")) {

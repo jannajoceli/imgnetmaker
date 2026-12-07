@@ -8,7 +8,10 @@ ImgNetMaker is a browser-based tool that turns image collections into network-re
 All processing happens locally in the browser; no files are uploaded.
 Some image hosts (e.g. Pinterest's i.pinimg.com) block downloads from other websites (CORS).
 For those, ImgNetMaker fetches the image through the open-source image proxy [wsrv.nl](https://wsrv.nl/),
-so only the image URL is sent there. To use your own proxy, change `RequestModule.PROXY_TEMPLATE` in `docs/src/js/model.js`.
+so only the image URL is sent there.
+RedNote (Xiaohongshu) image links from Zeeschuimer are signed and expire; ImgNetMaker fetches the same image
+from `ci.xiaohongshu.com` as a JPEG, 1080 px wide (`RequestModule.REDNOTE_WIDTH`). Cells holding several image
+URLs are split into one row per image (columns `inm_image_index`, `inm_image_count`). To use your own proxy, change `RequestModule.PROXY_TEMPLATE` in `docs/src/js/model.js`.
 
 Converts your CSV and/or image folder into network-ready data for visualising image networks with Gephi Lite. 
 It downloads the images when a CSV is provided, pairing each image with its metadata, and adding two fields:

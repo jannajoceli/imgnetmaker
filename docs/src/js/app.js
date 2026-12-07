@@ -91,6 +91,17 @@ class WebApp {
 
         let fetchSettings = this.pageWidget.fetchWidget.getSettings(data);
         const source = this.dataModule.getDataSource(data.sourceName);
+
+        // Cells with several image URLs (e.g. RedNote posts): one row per image
+        if (data.method === 'http' && source.splitMultiUrlRows) {
+            const split = source.splitMultiUrlRows(fetchSettings.column);
+            if (split.posts) {
+                this.pageWidget.tableWidget.showData({headers: source.headers, rows: source.data});
+                this.eventBus.emit('app:log:add', Utils.createLogEntry('info',
+                    `Split ${split.posts} rows with several image URLs into ${split.images} image rows ` +
+                    `(see columns inm_image_index and inm_image_count).`));
+            }
+        }
         this.requestModule.process(source, fetchSettings);
     }
 
