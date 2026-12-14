@@ -6,6 +6,10 @@ Everything runs in your browser; nothing is uploaded.
 
 **Live tool:** https://jannajoceli.github.io/imgnetmaker/
 
+![ImgNetMaker in use: from a CSV of image URLs to an image network in Gephi Lite](media/imgnetmaker-demo.gif)
+
+*From a CSV of image URLs to an image network in Gephi Lite (sped up).*
+
 ## Three ways in
 
 1. **Image URLs** (CSV with image links → images + data URLs). Downloads each image at full size, gives it a clean filename and a Base64 data URL, and returns a ZIP with the images and the enriched CSV (`inm_status`, `inm_filename`, `inm_imgdataurl`).
