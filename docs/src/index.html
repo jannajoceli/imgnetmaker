@@ -11,15 +11,15 @@
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
-  <script src="js/util.js?v=2026-12-07e"></script>
+  <script src="js/util.js?v=2026-12-14a"></script>
   <script src="js/events.js"></script>
-  <script src="js/model.js?v=2026-12-07e"></script>
+  <script src="js/model.js?v=2026-12-14a"></script>
   <script src="js/view.js?v=2026-12-07e"></script>
   <script src="js/network.js"></script>
-  <script src="js/network-widget.js?v=2026-12-07b"></script>
+  <script src="js/network-widget.js?v=2026-12-14a"></script>
   <script src="js/app.js?v=2026-12-07e"></script>
 
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/app.css?v=2026-12-14a">
   <link rel="stylesheet" href="css/widgets.css">
   <link rel="stylesheet" href="css/flow.css">
 </head>
@@ -197,6 +197,17 @@
             </div>
           </div>
 
+          <div id="networkSizeRow" class="network-row hide">
+            <fieldset class="network-fieldset">
+              <legend>Image size in the network file</legend>
+              <div class="network-sizes">
+                <label class="network-size"><input type="radio" name="networkSize" value="256"> <strong>256 px</strong> <span>Close reading · up to 3,000 images</span></label>
+                <label class="network-size"><input type="radio" name="networkSize" value="128"> <strong>128 px</strong> <span>Standard · up to 10,000 images</span></label>
+                <label class="network-size"><input type="radio" name="networkSize" value="64"> <strong>64 px</strong> <span>Large collection · more than 10,000</span></label>
+              </div>
+              <p id="networkSizeInfo" class="network-hint"></p>
+            </fieldset>
+          </div>
           <div class="network-row network-download">
             <button id="networkLiteBtn" class="network-primary" disabled>Download network file</button>
             <span class="network-hint">

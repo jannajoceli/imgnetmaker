@@ -381,6 +381,22 @@ class BaseDataSource {
     }
 
 
+    /**
+     * The full-size image behind a row, if this session still has it:
+     * the original file (folder) or the downloaded file in the ZIP (CSV).
+     *
+     * @param {Object} row
+     * @returns {Promise<Blob|null>}
+     */
+    async fullSizeImage(row) {
+        if (row.fileobject instanceof Blob) return row.fileobject;
+        if (this.zip && row.inm_filename) {
+            const entry = this.zip.file('images/' + row.inm_filename);
+            if (entry) return entry.async('blob');
+        }
+        return null;
+    }
+
     getZip() {
         if (!this.zip) {
             this.zip = new JSZip();

@@ -45,6 +45,9 @@ class NetworkWidget extends BaseWidgetClass {
         document.getElementById('networkColumns').addEventListener(
             'change', () => this.updateButtons()
         );
+        document.querySelectorAll('input[name="networkSize"]').forEach(input =>
+            input.addEventListener('change', () => this.updateSizeInfo())
+        );
     }
 
     reset() {
@@ -61,6 +64,8 @@ class NetworkWidget extends BaseWidgetClass {
         document.getElementById('networkNameColumn').innerHTML = '';
         document.getElementById('networkColumns').innerHTML = '';
         document.getElementById('networkReport').textContent = '';
+        document.getElementById('networkSizeRow').classList.add('hide');
+        this.sizedCache = {};
     }
 
     /**
@@ -70,6 +75,95 @@ class NetworkWidget extends BaseWidgetClass {
         this.reset();
         this.source = dataSource;
         this.renderColumns();
+        this.initSizes();
+    }
+
+    // ----------------------------------------------------------------
+    // Image size in the network file
+    // ----------------------------------------------------------------
+
+    /** Number of rows that have an image */
+    imageCount() {
+        return this.rows().filter(r => r.inm_imgdataurl || r.fileobject).length;
+    }
+
+    static suggestedSize(count) {
+        return count <= 3000 ? 256 : (count <= 10000 ? 128 : 64);
+    }
+
+    /** Shown after the two image flows, where the full-size images are available */
+    initSizes() {
+        const row = document.getElementById('networkSizeRow');
+        row.classList.remove('hide');
+        const suggested = NetworkWidget.suggestedSize(this.imageCount());
+        row.querySelectorAll('.suggested').forEach(el => el.remove());
+        row.querySelectorAll('input[name="networkSize"]').forEach(input => {
+            const isSuggested = Number(input.value) === suggested;
+            input.checked = isSuggested;
+            if (isSuggested) {
+                const badge = document.createElement('span');
+                badge.className = 'suggested';
+                badge.textContent = 'Suggested';
+                input.parentElement.appendChild(badge);
+            }
+        });
+        this.updateSizeInfo();
+    }
+
+    selectedSize() {
+        const row = document.getElementById('networkSizeRow');
+        if (row.classList.contains('hide')) return null;
+        const checked = row.querySelector('input[name="networkSize"]:checked');
+        return checked ? Number(checked.value) : null;
+    }
+
+    updateSizeInfo() {
+        const size = this.selectedSize();
+        const info = document.getElementById('networkSizeInfo');
+        if (!size) { info.textContent = ''; return; }
+        const count = this.imageCount();
+        const kb = {256: 24, 128: 9, 64: 3}[size];
+        const mb = Math.max(1, Math.round(count * kb / 1024));
+        const suggested = NetworkWidget.suggestedSize(count);
+        let text = `${count.toLocaleString('en-GB')} images at ${size} px: about ${mb} MB. ` +
+            'Made from your full-size images, so you can pick another size and download again.';
+        if (size > suggested) text += ` This may be slow to open in Gephi Lite; ${suggested} px is suggested.`;
+        info.textContent = text;
+    }
+
+    /**
+     * Copies of the rows whose data URLs are remade at the chosen size from the
+     * full-size images. Rows without a full-size image keep their data URL.
+     */
+    async sizedRows(rows, size) {
+        if (!this.sizedCache) this.sizedCache = {};
+        const cache = this.sizedCache[size] || (this.sizedCache[size] = new Map());
+        const report = document.getElementById('networkReport');
+        const out = [];
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            const copy = Object.assign({}, row);
+            const key = row.inm_filename || ('row' + i);
+            try {
+                if (cache.has(key)) {
+                    copy.inm_imgdataurl = cache.get(key);
+                } else {
+                    const blob = await this.source.fullSizeImage(row);
+                    if (blob) {
+                        copy.inm_imgdataurl = await Utils.resizeForNetwork(blob, size);
+                        cache.set(key, copy.inm_imgdataurl);
+                    }
+                }
+            } catch (e) {
+                // Keep the existing small data URL
+            }
+            out.push(copy);
+            if (i % 50 === 0) {
+                report.textContent = `Making ${size} px images… ${i + 1} / ${rows.length}`;
+                await new Promise(r => setTimeout(r, 0));
+            }
+        }
+        return out;
     }
 
     /**
@@ -120,6 +214,7 @@ class NetworkWidget extends BaseWidgetClass {
                 if (!rows.length) throw Error('No rows found in the file.');
                 this.reset();
                 this.standaloneRows = rows;
+                document.getElementById('networkSizeRow').classList.add('hide');
                 this.fillImageSelectors(rows);
                 this.renderColumns();
 
@@ -311,9 +406,14 @@ class NetworkWidget extends BaseWidgetClass {
         this.renderColumns();
     }
 
-    download(format) {
+    async download(format) {
         try {
-            const network = NetworkBuilder.build(this.rows(), {
+            let rows = this.rows();
+            const size = this.selectedSize();
+            if (size && this.source && this.source.fullSizeImage) {
+                rows = await this.sizedRows(rows, size);
+            }
+            const network = NetworkBuilder.build(rows, {
                 columns: this.selectedColumns(),
                 separator: document.getElementById('networkSeparator').value,
                 mode: document.getElementById('networkMode').value

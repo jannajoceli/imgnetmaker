@@ -154,6 +154,36 @@ class Utils {
      * @param {number} maxSize - Maximum thumbnail size in pixels
      * @returns {Promise<string>} Promise resolving to data URL
      */
+    /**
+     * Resizes an image (Blob or File) for the network file: longest side at most
+     * maxSize pixels, never enlarged, white behind transparent areas, JPEG.
+     *
+     * @param {Blob} blob - The full-size image
+     * @param {number} maxSize - Longest side in pixels (64, 128 or 256)
+     * @returns {Promise<string>} Promise resolving to a JPEG data URL
+     */
+    static async resizeForNetwork(blob, maxSize) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            const url = URL.createObjectURL(blob);
+            img.onload = () => {
+                const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                resolve(canvas.toDataURL('image/jpeg', 0.82));
+            };
+            img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+            img.src = url;
+        });
+    }
+
     static async createThumbnailFromBlob(blob, maxSize = 50) {
         return new Promise((resolve, reject) => {
             const img = new Image();

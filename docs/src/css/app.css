@@ -677,3 +677,13 @@ button.network-primary:disabled {
 .network-more .network-hint {
     margin-top: 0.5rem;
 }
+
+/* Image size choice in network building */
+.network-sizes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.4rem; }
+.network-size {
+    display: flex; flex-direction: column; gap: 0.15rem; min-width: 12rem;
+    padding: 0.6rem 0.8rem; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; background: #fff;
+}
+.network-size:has(input:checked) { border: 2px solid #3a3a3a; }
+.network-size span { font-size: 0.8rem; color: #666; }
+.network-size .suggested { font-size: 0.7rem; font-weight: 600; color: #fff; background: #3a3a3a; border-radius: 999px; padding: 0.05rem 0.5rem; align-self: flex-start; }
