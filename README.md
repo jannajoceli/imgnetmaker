@@ -53,7 +53,7 @@ Rebuilt by Janna Joceli Omena through method-driven vibe coding with Claude (Ant
 
 ### Version 1 · v0.1.0-beta (2025)
 
-ImgNetMaker (Imaginative Maker) grew out of an [invited research fellowship](https://www.uni-muenster.de/Kowi/en/mitteilungen/dr-janna-joceli-omena-neue-fellow-am-ifk.shtml) in September 2025. The Net Image Research Initiative was implemented during the Methods Café Week in Münster, Germany, and the tool was produced under the fellowship's umbrella. Janna Joceli Omena developed the conceptual framework and the implementation method, while Jakob Jünger led the software development.
+ImgNetMaker grew out of an [invited research fellowship](https://www.uni-muenster.de/Kowi/en/mitteilungen/dr-janna-joceli-omena-neue-fellow-am-ifk.shtml) in September 2025. The Net Image Research Initiative was implemented during the Methods Café Week in Münster, Germany, and the tool was produced under the fellowship's umbrella. Janna Joceli Omena developed the conceptual framework and the implementation method, while Jakob Jünger led the software development.
 
 Concept, Method & Interface Design: Janna Joceli Omena · Engineering Lead: Jakob Jünger · Development: Katharina Maubach, Lennart Höfig, Jane Knispel
 
