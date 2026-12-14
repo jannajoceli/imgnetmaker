@@ -10,7 +10,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
-  <script src="src/js/shader.js?v=2026-12-14"></script>
+  <script src="src/js/shader.js?v=2026-12-14b"></script>
+  <link rel="stylesheet" href="src/css/band.css?v=2026-12-14b">
 
   <style>
     :root {
@@ -34,10 +35,6 @@
     }
     a { color: var(--ink); }
     a:hover { color: #000000; }
-    .paint {
-      height: 56px;
-      background: url(src/img/background_2000.jpg) center 40% / cover no-repeat;
-    }
     .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
     header.wrap { padding-top: 32px; }
     .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
@@ -105,7 +102,26 @@
 </head>
 <body>
 
-  <div class="paint" aria-hidden="true"></div>
+  <div class="band" aria-hidden="true">
+    <svg viewBox="0 0 1600 56" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <filter id="bandFlow" x="-5%" y="-50%" width="110%" height="200%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="7" result="noise">
+            <animate class="band-anim" attributeName="baseFrequency" dur="38s" values="0.006 0.009;0.0085 0.0065;0.0065 0.011;0.006 0.009" repeatCount="indefinite"/>
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="28" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+      <g class="drift">
+        <image href="src/img/background_2000.jpg" x="-100" y="-380" width="1800" height="1012" preserveAspectRatio="xMidYMid slice" filter="url(#bandFlow)"/>
+      </g>
+    </svg>
+  </div>
+  <script>
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('.band-anim').forEach(a => a.remove());
+    }
+  </script>
 
   <header class="wrap">
     <a class="brand" href="index.html?mode=text">

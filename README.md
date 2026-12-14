@@ -84,7 +84,6 @@ Participants in the Methods Café Week helped shape the project, including:
 * ImgNetMaker logo © 2025 Janna Joceli Omena, licensed under CC BY 4.0. Its iconography draws on B. Gobbo and J. J. Omena's *Researching visual protest and politics with 'extra-hard' data* (2024); the ImgNetMaker mark is a newly redrawn square-node variant.
 * [IBM Plex Mono](https://github.com/IBM/plex) and [Inter](https://rsms.me/inter/) fonts (welcome page), via Google Fonts, SIL OFL 1.1.
 * [three.js](https://threejs.org/) (opening animation), MIT Licence.
-* [Font Awesome](https://fontawesome.com/), SIL OFL 1.1 (fonts) and CC BY 4.0 (icons).
 * [Papa Parse](https://www.papaparse.com/), MIT Licence.
 * [JSZip](https://stuk.github.io/jszip/), MIT Licence.
 * [FileSaver.js](https://github.com/eligrey/FileSaver.js), MIT Licence.

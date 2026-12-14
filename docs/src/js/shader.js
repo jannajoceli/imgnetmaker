@@ -152,6 +152,21 @@ class WarpShader {
     this.logo.style.maxWidth = "80%";
     this.logo.style.height = "auto";
     document.body.appendChild(this.logo);
+
+    // Discreet credit for the painting
+    this.credit = document.createElement('a');
+    this.credit.href = 'https://unsplash.com/@pawel_czerwinski';
+    this.credit.target = '_blank';
+    this.credit.rel = 'noopener';
+    this.credit.textContent = 'Image credits: Pawel Czerwinski from Unsplash';
+    Object.assign(this.credit.style, {
+      position: 'fixed', right: '2em', bottom: '1.2em', zIndex: '10000',
+      color: 'rgba(255,255,255,0.9)', fontStyle: 'italic', fontSize: '13px',
+      fontFamily: 'Inter, system-ui, sans-serif', textDecoration: 'none',
+      textShadow: '0 1px 3px rgba(0,0,0,0.35)'
+    });
+    this.credit.addEventListener('click', (e) => e.stopPropagation());
+    document.body.appendChild(this.credit);
   }
 
   startExit() {
@@ -159,6 +174,7 @@ class WarpShader {
       this.uniforms.uIsExiting.value = 1;
       this.uniforms.uExitProgress.value = 0.0;
       if (this.logo) this.logo.remove();
+      if (this.credit) this.credit.remove();
     }
   }
 
@@ -188,6 +204,7 @@ class WarpShader {
     this.restoreScroll();
     this.renderer.domElement.remove();
     if (this.logo) this.logo.remove();
+    if (this.credit) this.credit.remove();
   }
 
   animate() {
