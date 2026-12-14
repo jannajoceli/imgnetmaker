@@ -90,6 +90,14 @@ Participants in the Methods Café Week helped shape the project, including:
 * [SheetJS Community Edition](https://sheetjs.com/) (reading Excel files, loaded only when needed), Apache License 2.0.
 * Image proxy [wsrv.nl](https://wsrv.nl/), an open-source service, for hosts that block direct downloads.
 
+## How to cite
+
+Cite the version you used. Version 2 (v0.2.1-beta):
+
+> Omena, J. J., & Jünger, J. (2026). *ImgNetMaker* (Version v0.2.1-beta) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25213924
+
+GitHub's **Cite this repository** button (from `CITATION.cff`) gives the same reference in other formats.
+
 ## License
 
 MIT License. See [LICENSE](LICENSE).

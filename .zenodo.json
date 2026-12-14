@@ -1,0 +1,41 @@
+{
+  "title": "ImgNetMaker",
+  "upload_type": "software",
+  "description": "<p>ImgNetMaker is a browser-based tool that turns image collections into image networks for Gephi Lite and Gephi. It downloads images, turns them into data URLs and builds a network file with the images on the nodes. Everything runs in the browser; nothing is uploaded.</p><p>Version 2 was rebuilt by Janna Joceli Omena through method-driven vibe coding with Claude (Anthropic), building on the Version 1 code base. Contributors are acknowledged under the version they worked on; see the README.</p>",
+  "creators": [
+    {
+      "name": "Omena, Janna Joceli",
+      "orcid": "0000-0001-8445-9502",
+      "affiliation": "King's College London"
+    },
+    {
+      "name": "Jünger, Jakob",
+      "orcid": "0000-0003-1860-6695"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Maubach, Katharina",
+      "orcid": "0009-0005-1466-7943",
+      "type": "ProjectMember"
+    },
+    {
+      "name": "Höfig, Lennart",
+      "orcid": "0009-0001-8500-3117",
+      "type": "ProjectMember"
+    },
+    {
+      "name": "Knispel, Jane",
+      "type": "ProjectMember"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "digital methods",
+    "image networks",
+    "network analysis",
+    "Gephi Lite",
+    "data URLs",
+    "research software"
+  ]
+}

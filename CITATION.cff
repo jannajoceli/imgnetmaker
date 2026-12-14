@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use ImgNetMaker, please cite it as below."
+title: ImgNetMaker
+type: software
+authors:
+  - family-names: Omena
+    given-names: Janna Joceli
+    orcid: "https://orcid.org/0000-0001-8445-9502"
+    affiliation: "King's College London"
+  - family-names: Jünger
+    given-names: Jakob
+    orcid: "https://orcid.org/0000-0003-1860-6695"
+license: MIT
+repository-code: "https://github.com/jannajoceli/imgnetmaker"
+url: "https://jannajoceli.github.io/imgnetmaker/"
+keywords:
+  - digital methods
+  - image networks
+  - Gephi Lite
+  - research software
