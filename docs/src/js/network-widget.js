@@ -45,6 +45,9 @@ class NetworkWidget extends BaseWidgetClass {
         document.getElementById('networkColumns').addEventListener(
             'change', () => this.updateButtons()
         );
+        document.getElementById('networkLabelColumn').addEventListener('change', () => {
+            document.querySelector('input[name="networkLabel"][value="column"]').checked = true;
+        });
         document.querySelectorAll('input[name="networkSize"]').forEach(input =>
             input.addEventListener('change', () => this.updateSizeInfo())
         );
@@ -339,7 +342,26 @@ class NetworkWidget extends BaseWidgetClass {
             container.appendChild(label);
         });
 
+        // Columns offered for image labels
+        const labelSelect = document.getElementById('networkLabelColumn');
+        const previousLabel = labelSelect.value;
+        labelSelect.innerHTML = '';
+        columns.forEach(col => {
+            const option = document.createElement('option');
+            option.value = col;
+            option.textContent = col;
+            labelSelect.appendChild(option);
+        });
+        if (columns.has(previousLabel)) labelSelect.value = previousLabel;
+        document.getElementById('networkLabelColumnOption').classList.toggle('hide', !columns.size);
+
         this.updateButtons();
+    }
+
+    imageLabelSettings() {
+        const checked = document.querySelector('input[name="networkLabel"]:checked');
+        const imageLabel = checked ? checked.value : 'none';
+        return {imageLabel, labelColumn: document.getElementById('networkLabelColumn').value};
     }
 
     selectedColumns() {
@@ -416,7 +438,8 @@ class NetworkWidget extends BaseWidgetClass {
             const network = NetworkBuilder.build(rows, {
                 columns: this.selectedColumns(),
                 separator: document.getElementById('networkSeparator').value,
-                mode: document.getElementById('networkMode').value
+                mode: document.getElementById('networkMode').value,
+                ...this.imageLabelSettings()
             });
 
             const s = network.stats;

@@ -109,6 +109,8 @@ class NetworkBuilder {
      * @param {String} options.mode 'bipartite' or 'images'
      * @param {Boolean} options.caseSensitive Treat "Rio" and "rio" as different values
      * @param {Number} options.minWeight Minimum shared values for image-image links
+     * @param {String} options.imageLabel 'none' (default), 'filename' or 'column'
+     * @param {String} options.labelColumn Column used when imageLabel is 'column'
      * @returns {{nodes: Object[], edges: Object[], stats: Object, fields: String[], options: Object}}
      */
     static build(rows, options = {}) {
@@ -116,6 +118,9 @@ class NetworkBuilder {
         const mode = options.mode || 'bipartite';
         const caseSensitive = !!options.caseSensitive;
         const minWeight = options.minWeight || 1;
+        // Labels on image nodes: 'none' (default), 'filename' or 'column'
+        const imageLabel = options.imageLabel || 'none';
+        const labelColumn = options.labelColumn || '';
 
         if (!columns.length) throw Error('Choose at least one column to connect the images.');
 
@@ -170,9 +175,15 @@ class NetworkBuilder {
             Object.entries(fieldMap).forEach(([from, to]) => {
                 if (row[from] !== undefined && row[from] !== null && row[from] !== '') attributes[to] = row[from];
             });
+            let label = '';
+            if (imageLabel === 'filename') label = row.inm_filename || id;
+            else if (imageLabel === 'column' && labelColumn) {
+                const v = row[labelColumn];
+                label = (v === undefined || v === null) ? '' : String(v);
+            }
             nodes.push({
                 id,
-                label: row.inm_filename || id,
+                label,
                 kind: 'image',
                 image: row.inm_filename || '',
                 dataUrl: row.inm_imgdataurl || '',

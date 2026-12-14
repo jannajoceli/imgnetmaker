@@ -133,3 +133,8 @@ footer {
 }
 
 [hidden] { display: none !important; }
+
+/* Labels on image nodes */
+.network-labels { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.network-label-column:not(.hide) { display: inline-flex; align-items: center; gap: 8px; }
+.network-label-column select { height: 36px; font-size: 13px; }

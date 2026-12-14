@@ -14,8 +14,8 @@
   <script src="js/events.js"></script>
   <script src="js/model.js?v=2026-12-14a"></script>
   <script src="js/view.js?v=2026-12-07e"></script>
-  <script src="js/network.js"></script>
-  <script src="js/network-widget.js?v=2026-12-14a"></script>
+  <script src="js/network.js?v=2026-12-14b"></script>
+  <script src="js/network-widget.js?v=2026-12-14b"></script>
   <script src="js/app.js?v=2026-12-07e"></script>
   <script>
     // Page title for each starting point
@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/band.css?v=2026-12-14b">
-  <link rel="stylesheet" href="css/v2.css?v=2026-12-14d">
+  <link rel="stylesheet" href="css/v2.css?v=2026-12-14e">
 </head>
 <body>
   <div id="pageWidget" class="stage-start">
@@ -229,6 +229,21 @@
                 <option value="images">Images linked by shared values</option>
               </select>
             </div>
+          </div>
+
+          <div class="network-row">
+            <fieldset class="network-fieldset">
+              <legend>Labels on image nodes</legend>
+              <div class="network-labels">
+                <label class="network-column"><input type="radio" name="networkLabel" value="none" checked> None</label>
+                <label class="network-column"><input type="radio" name="networkLabel" value="filename"> Filename</label>
+                <span id="networkLabelColumnOption" class="network-label-column">
+                  <label class="network-column"><input type="radio" name="networkLabel" value="column"> A column:</label>
+                  <select id="networkLabelColumn" aria-label="Column for image labels"></select>
+                </span>
+              </div>
+              <p class="network-hint">Hashtags and other values keep their labels. The filename always stays in the node data, so clicking an image in Gephi Lite still shows which one it is.</p>
+            </fieldset>
           </div>
 
           <div id="networkSizeRow" class="network-row hide">
