@@ -148,7 +148,7 @@ class WarpShader {
     this.logo.style.bottom = "-3em";
     this.logo.style.zIndex = "10000";
     this.logo.style.pointerEvents = "none";
-    this.logo.style.width = "400px";
+    this.logo.style.width = "300px";
     this.logo.style.maxWidth = "80%";
     this.logo.style.height = "auto";
     document.body.appendChild(this.logo);
