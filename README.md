@@ -8,7 +8,7 @@ Everything runs in your browser; nothing is uploaded.
 
 ![ImgNetMaker in use: from a CSV of image URLs to an image network in Gephi Lite](media/imgnetmaker-demo.gif)
 
-*From a CSV of image URLs to an image network in Gephi Lite (sped up).*
+*From a CSV of YouTube trending videos (US) to an image network in Gephi Lite: layout, node size by degree, communities and colours (sped up).*
 
 ## Three ways in
 
