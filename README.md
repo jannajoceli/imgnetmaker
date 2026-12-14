@@ -1,181 +1,77 @@
 # ImgNetMaker
 
-This repository contains tools and workflows for image network and context analysis.
+ImgNetMaker turns image collections into image networks. It downloads images, turns them into data URLs and builds a network file that opens in [Gephi Lite](https://gephi.org/gephi-lite/) with the images already on the nodes (or a GEXF for Gephi desktop).
 
-**1. ImgNetMaker**
+Everything runs in your browser; nothing is uploaded.
 
-ImgNetMaker is a browser-based tool that turns image collections into network-ready data for visualising image networks in Gephi Lite and Gephi. 
-All processing happens locally in the browser; no files are uploaded.
-Some image hosts (e.g. Pinterest's i.pinimg.com) block downloads from other websites (CORS).
-For those, ImgNetMaker fetches the image through the open-source image proxy [wsrv.nl](https://wsrv.nl/),
-so only the image URL is sent there.
-RedNote (Xiaohongshu) image links from Zeeschuimer are signed and expire; ImgNetMaker fetches the same image
-from `ci.xiaohongshu.com` as a JPEG, 1080 px wide (`RequestModule.REDNOTE_WIDTH`). When cells hold several image
-URLs (e.g. RedNote carousels), choose *First image per post* (default; the full list is kept in `inm_all_image_urls`)
-or *All images (carousel)*, one row per image. Columns `inm_image_index` and `inm_image_count` give each image's position. To use your own proxy, change `RequestModule.PROXY_TEMPLATE` in `docs/src/js/model.js`.
+**Live tool:** https://jannajoceli.github.io/imgnetmaker/
 
-Converts your CSV and/or image folder into network-ready data for visualising image networks with Gephi Lite. 
-It downloads the images when a CSV is provided, pairing each image with its metadata, and adding two fields:
-a clean image filename and a Base64 data URL.
-Source code of the ImgNetMaker tool is located in the docs folder.
-It is made entirely from HTML, CSS and JavaScript, 
-runs in the browser and is deployed using GitHub Pages.
+## Three ways in
 
-**2. Exploration & Analysis Scripts**
+1. **Image URLs** (CSV with image links → images + data URLs). Downloads each image at full size, gives it a clean filename and a Base64 data URL, and returns a ZIP with the images and the enriched CSV (`inm_status`, `inm_filename`, `inm_imgdataurl`).
+2. **Image folder** (folder of images → data URLs). Reads images already on your computer; nothing is downloaded and your folder stays as it is. Optionally add a metadata CSV, matched to the image filenames.
+3. **Network only** (CSV or JSON → network file). For data that already holds the images, such as an earlier ImgNetMaker run: one row per image, with a column holding the image (data URL or web link) and metadata columns.
 
-Folder Structure:  
+All three end in **network building**: choose the columns that connect the images (e.g. hashtags, accounts), as images ↔ values (bipartite) or images linked by shared values, and download the network file.
 
-- **docs**: Lightweigt web apps running in the browser, to be deployed using GitHub Pages.
-- **data**: Data is stored outside the repository. 
-  You can safely copy data from outside the repository into the data folder,
-  because the folder content is ignored by git.
-- **models**: Your fine tuned models. Ignored by git.
-- **scripts**: Scripts for working with images. Develop your workflows here. 
-- **notebooks**: Interactive Jupyter Notebooks for trying out examples.
-  You can start a local Jupyter Environment using docker, see below.
-- **libs**: A place to store helper files to be imported into scripts or notebooks. 
-  Also used for settings, see the settings.default.py.
-- **container**: Docker files for docker compose setups.
+Sample data for each path is in [`network-building-data-sample/`](network-building-data-sample/).
 
-In case server processing is needed, mature Python scripts, later, 
-can be integrated into the [Datavana Databoard service](https://databoard.uni-muenster.de/). 
-The Databoard service provides an API that can be accessed by the web apps or other applications
-such as Epigraf or Facepager.
+## Opening the network in Gephi Lite
 
-## Getting started with ImageNetMaker
+1. Go to https://gephi.org/gephi-lite/ and choose **Open a local file** (dragging the file onto the window does not work).
+2. The images are already shown on the nodes. To switch them off or on: **Appearance → Nodes → Images**, column `inm_imgdataurl`.
+3. Lay out the network, e.g. **Layout → ForceAtlas2 → Guess settings → Start**.
 
-The app is deployed using GitHub Pages.
-You can access it online at [https://datavana.github.io/imgnetmkr](https://datavana.github.io/imgnetmkr)
+For Gephi desktop, download the GEXF instead and use the Image Preview plugin: in Preview, tick *Render Nodes As Images* and set *Image Path* to your images folder.
 
-For local development:
+## Notes on image downloads
 
-1. Clone the repository
-2. Open the file docs/index.html in you browser
-3. Process some images
-4. See the source code of docs/src/index.html.
+Some image hosts (e.g. Pinterest's `i.pinimg.com`) block downloads from other websites (CORS). For those, ImgNetMaker fetches the image through the open-source image proxy [wsrv.nl](https://wsrv.nl/), so only the image URL is sent there. To use your own proxy, change `RequestModule.PROXY_TEMPLATE` in `docs/src/js/model.js`.
 
-## Getting started with Gephi Lite
+RedNote (Xiaohongshu) image links from Zeeschuimer are signed and expire; ImgNetMaker fetches the same image from `ci.xiaohongshu.com` as a JPEG, 1080 px wide (`RequestModule.REDNOTE_WIDTH`). When cells hold several image URLs (e.g. RedNote carousels), choose *First image per post* (default; the full list is kept in `inm_all_image_urls`) or *All images (carousel)*, one row per image. Columns `inm_image_index` and `inm_image_count` give each image's position.
 
-1. Go to https://gephi.org/gephi-lite/ 
-   and open a gexf file containing the attribute inm_imgdataurl.
-3. Click the color palette button (left sidebar), 
-   scroll down to the Images section and  
-   select the attribute containing data url encoded images as image source
-4. Zoom into the network to see the images. Zoom out again for the next step.
-5. Click the layout button (left sidebar, last icon),
-   select ForceAtlas2, click Guess settings and start
+## Local development
 
-## Getting started with image processing
+ImgNetMaker is plain HTML, CSS and JavaScript in the [`docs/`](docs/) folder, deployed with GitHub Pages. No build step and no server.
 
-See the scripts folder for examples to generate image descriptions, extract text,
-feed images to a llm, extract image components or calculate image similarity using embeddings.
+1. Clone the repository.
+2. Open `docs/index.html` in your browser.
+3. The tool itself is `docs/src/index.html`; its code is in `docs/src/js/`.
 
-## Facepager: Getting started with image prompts to the OpenAI API
+## Versions
 
-1. Install the latest Facepager version
-2. Create a database (New database) and 
-   add image files as seed nodes (Add Nodes -> Add files, then select some images). 
-3. Open the image prompt preset in the OpenAI category (Preset button)
-4. Enter your API key into the Access Token field
-5. Fetch data
+- **v0.2.0-beta (2026)**: the current version, rebuilt with network building. See [Releases](https://github.com/jannajoceli/imgnetmaker/releases).
+- **v0.1.0-beta (2025)**: the first version, including the image-analysis scripts and notebooks used during the project. Its code remains available in the repository history at commit [`513f395`](https://github.com/jannajoceli/imgnetmaker/tree/513f39531c87b2dcb824c32db061131a0ba697b7).
 
-## Facepager: Getting started with using the Google Cloud Vision API
+## Credits
 
-*You need to register an app at the google cloud console and enable billing.
-Find some hints in the [Facepager wiki](https://github.com/strohne/Facepager/wiki/Getting-Started-with-Google-Cloud-Platform).
-Alternatively, ask someone to borrow credentials. Careful: Costs may be generated.*
+ImgNetMaker is conceived and led by Janna Joceli Omena (concept, method and interface design). Contributors are acknowledged under the version they worked on.
 
-1. Install the latest Facepager version
-2. Create a database (New database) and 
-   add image files as seed nodes (Add Nodes -> Add files, then select some images). 
-3. Open the web detection preset in the Google Cloud Platform category 
-4. Set OAuth2 client key and client secret of your Google Cloud vision project (Settings button). 
-   In the headers, change the project ID according to your Google Cloud Vision project.
-5. Login and fetch data
+### Version 2 · v0.2.0-beta (2026)
 
-You can export the resulting data, 
-convert it to a gexf file using [Table2Net](https://medialab.github.io/table2net/),
-and visualize it with [Gephi Lite](https://gephi.org/gephi-lite/).
+Rebuilt by Janna Joceli Omena through method-driven vibe coding with Claude (Anthropic), adding network building for Gephi Lite and broader image download support. Builds on the Version 1 code base.
 
-Recommended export options: wide format, comma as separator, only the level with the final data.  
-For keeping ids, scores and descriptions of the web entities in the network,
- unpack the web entities in Facepager before exporting (-> Extract Data button). 
+### Version 1 · v0.1.0-beta (2025)
 
-## Getting started with Jupyter
+ImgNetMaker (Imaginative Maker) grew out of an [invited research fellowship](https://www.uni-muenster.de/Kowi/en/mitteilungen/dr-janna-joceli-omena-neue-fellow-am-ifk.shtml) in September 2025. The Net Image Research Initiative was implemented during the Methods Café Week in Münster, Germany, and the tool was produced under the fellowship's umbrella. Janna Joceli Omena developed the conceptual framework and the implementation method, while Jakob Jünger led the software development.
 
-1. Fire up the containers:
-   ```
-   docker compose up -d
-   ```
-2. Open Jupyter at http://localhost:8888
+Concept, Method & Interface Design: Janna Joceli Omena · Engineering Lead: Jakob Jünger · Development: Katharina Maubach, Lennart Höfig, Jane Knispel
 
-3. Run the BLIP example notebook
+Participants in the Methods Café Week helped shape the project, including:
 
+* Annabell Jendrilek
+* [Georg Hertkorn](https://orcid.org/0009-0005-0760-2818)
+* Henrieke Kotthoff
+* [Jakob Jünger](https://orcid.org/0000-0003-1860-6695)
+* Jane Knispel
+* [Janna Joceli Omena](https://orcid.org/0000-0001-8445-9502)
+* Johanna Stahl
+* [Katharina Maubach](https://orcid.org/0009-0005-1466-7943)
+* [Lennart Höfig](https://orcid.org/0009-0001-8500-3117)
+* [Luana Moraes Costa](https://orcid.org/0009-0004-3303-8408)
+* [Maiia Guseva](https://orcid.org/0009-0006-5024-7919)
+* [Paula Dicke](https://orcid.org/0009-0001-2141-1031)
 
-The notebooks, data and lib folders are mounted into the Jupyter environment.
-You can place your image samples in the data folder. 
-Access them from a notebook by going up one folder:
-```
-image_path = "../data/memesgerman/images/msg10.png"
-```
+## License
 
-In the notebooks, You can import scripts directly from the libs folder:
-```
-from settings import *
-```
-
-Then, for example, you can use `settings.datapath` to get the data path you defined there.
-Place credentials in the settings.py and import them to make sure, nobody sees them.
-
-
-*I can haz GPU?*
-For GPU/CUDA support, adapt the docker-compose.yml to use the DockerfileCuda.
-When working in the WSL, you have to install the appropriate Nvidia driver.
-Also, rename the container and service to avoid naming conflicts. 
-Add a deploy key to provide GPU resources to your containers:    
-```
-  deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-```
-
-# Conventions
-
-Please mind, before you commit and push any scripts or notebooks: 
-- Use only lowercase filenames, no whitespaces, no special character.
-- Remove credentials from the scripts and notebook outputs.
-- Remove large data or images from notebook output.
-- Don't push data, only skripts.
-
-If you need folders or files not to be pushed to the repository:
-All folder named "private" are ignored by git.
-
-# Credits for third-party components
-- [Pawel Czerwinski](https://unsplash.com/de/@pawel_czerwinski) for the background image, Unsplash Licence
-- Logo, © 2025 Janna Joceli Omena. Licensed CC BY 4.0.
-Inspiration: iconography by B. Gobbo & J. J. Omena in “Researching visual protest and politics with ‘extra-hard’ data” (2024). The ImgNetMaker mark is a newly redrawn square-node variant.
-- [Font Awesome](https://fontawesome.com/), SIL OFL 1.1 License
-- [Papaparse](https://www.papaparse.com/), MIT Licence
-- [JsZip](https://stuk.github.io/jszip/), MIT licence
-- [FileSaver](https://github.com/eligrey/FileSaver.js), MIT licence
-
-# Contributions
-
-ImgNetMaker (Imaginative Maker) grew out of an [invited research fellowship](https://www.uni-muenster.de/Kowi/en/mitteilungen/dr-janna-joceli-omena-neue-fellow-am-ifk.shtml) in September 2025. The Net Image Research Initiative was implemented during the Methods Café Week in Münster, Germany, and the tool was produced under the fellowship’s umbrella. Janna Joceli Omena developed the conceptual framework and the implementation method, while Jakob Jünger led the software development. Participants in the Methods Café Week helped shape the project, including: 
-
-- Annabell Jendrilek
-- [Georg Hertkorn](https://orcid.org/0009-0005-0760-2818)
-- Henrieke Kotthoff
-- [Jakob Jünger](https://orcid.org/0000-0003-1860-6695)
-- Jane Knispel
-- [Janna Joceli Omena](https://orcid.org/0000-0001-8445-9502)
-- Johanna Stahl
-- [Katharina Maubach](https://orcid.org/0009-0005-1466-7943)
-- [Lennart Höfig](https://orcid.org/0009-0001-8500-3117)
-- [Luana Moraes Costa](https://orcid.org/0009-0004-3303-8408)
-- [Maiia Guseva](https://orcid.org/0009-0006-5024-7919)
-- [Paula Dicke](https://orcid.org/0009-0001-2141-1031)
+MIT License. See [LICENSE](LICENSE).
