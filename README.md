@@ -49,7 +49,13 @@ ImgNetMaker is conceived and led by Janna Joceli Omena (concept, method and inte
 
 ### Version 2 · v0.2.0-beta (2026)
 
-Rebuilt by Janna Joceli Omena through method-driven vibe coding with Claude (Anthropic), adding network building for Gephi Lite and broader image download support. Builds on the Version 1 code base.
+Rebuilt by Janna Joceli Omena through method-driven vibe coding with Claude (Anthropic). Builds on the Version 1 code base. New in this version:
+
+* Network building: images ↔ values (bipartite) or images linked by shared values, as a Gephi Lite file with the images on the nodes or a GEXF for Gephi, also usable on its own from any CSV or JSON.
+* Automatic matching of a metadata CSV to the image filenames in folder mode.
+* Image downloads from hosts that block other websites (e.g. Pinterest), and from RedNote (Xiaohongshu), including posts with several images.
+* Excel files accepted in all table uploads, including .xlsx files saved as .csv.
+* A redesigned, minimal welcome page and interface.
 
 ### Version 1 · v0.1.0-beta (2025)
 
@@ -71,6 +77,19 @@ Participants in the Methods Café Week helped shape the project, including:
 * [Luana Moraes Costa](https://orcid.org/0009-0004-3303-8408)
 * [Maiia Guseva](https://orcid.org/0009-0006-5024-7919)
 * [Paula Dicke](https://orcid.org/0009-0001-2141-1031)
+
+## Third-party components and design credits
+
+* Background image by [Pawel Czerwinski](https://unsplash.com/de/@pawel_czerwinski), used under the Unsplash Licence.
+* ImgNetMaker logo © 2025 Janna Joceli Omena, licensed under CC BY 4.0. Its iconography draws on B. Gobbo and J. J. Omena's *Researching visual protest and politics with 'extra-hard' data* (2024); the ImgNetMaker mark is a newly redrawn square-node variant.
+* [IBM Plex Mono](https://github.com/IBM/plex) and [Inter](https://rsms.me/inter/) fonts (welcome page), via Google Fonts, SIL OFL 1.1.
+* [three.js](https://threejs.org/) (opening animation), MIT Licence.
+* [Font Awesome](https://fontawesome.com/), SIL OFL 1.1 (fonts) and CC BY 4.0 (icons).
+* [Papa Parse](https://www.papaparse.com/), MIT Licence.
+* [JSZip](https://stuk.github.io/jszip/), MIT Licence.
+* [FileSaver.js](https://github.com/eligrey/FileSaver.js), MIT Licence.
+* [SheetJS Community Edition](https://sheetjs.com/) (reading Excel files, loaded only when needed), Apache License 2.0.
+* Image proxy [wsrv.nl](https://wsrv.nl/), an open-source service, for hosts that block direct downloads.
 
 ## License
 
