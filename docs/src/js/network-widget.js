@@ -48,6 +48,8 @@ class NetworkWidget extends BaseWidgetClass {
         document.getElementById('networkLabelColumn').addEventListener('change', () => {
             document.querySelector('input[name="networkLabel"][value="column"]').checked = true;
         });
+        document.getElementById('networkAttrAll').addEventListener('click', e => { e.preventDefault(); this.setAllAttributes(true); });
+        document.getElementById('networkAttrNone').addEventListener('click', e => { e.preventDefault(); this.setAllAttributes(false); });
         document.querySelectorAll('input[name="networkSize"]').forEach(input =>
             input.addEventListener('change', () => this.updateSizeInfo())
         );
@@ -342,6 +344,29 @@ class NetworkWidget extends BaseWidgetClass {
             container.appendChild(label);
         });
 
+        // Columns offered as attributes on image nodes (none chosen by default)
+        const attrBox = document.getElementById('networkAttrColumns');
+        const previousAttrs = new Set(this.selectedAttributes());
+        attrBox.innerHTML = '';
+        columns.forEach(col => {
+            const label = document.createElement('label');
+            label.className = 'network-column';
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.value = col;
+            box.checked = previousAttrs.has(col);
+            box.addEventListener('change', () => this.updateAttrCount());
+            const type = NetworkBuilder.fieldType(rows.map(r => r[col]));
+            const tag = document.createElement('span');
+            tag.className = 'network-type-tag';
+            tag.textContent = type;
+            label.appendChild(box);
+            label.appendChild(document.createTextNode(' ' + col + ' '));
+            label.appendChild(tag);
+            attrBox.appendChild(label);
+        });
+        this.updateAttrCount();
+
         // Columns offered for image labels
         const labelSelect = document.getElementById('networkLabelColumn');
         const previousLabel = labelSelect.value;
@@ -356,6 +381,22 @@ class NetworkWidget extends BaseWidgetClass {
         document.getElementById('networkLabelColumnOption').classList.toggle('hide', !columns.size);
 
         this.updateButtons();
+    }
+
+    selectedAttributes() {
+        return Array.from(document.querySelectorAll('#networkAttrColumns input:checked')).map(el => el.value);
+    }
+
+    updateAttrCount() {
+        const all = document.querySelectorAll('#networkAttrColumns input').length;
+        const n = this.selectedAttributes().length;
+        document.getElementById('networkAttrCount').textContent =
+            n ? `${n} of ${all} column${all === 1 ? '' : 's'} chosen` : 'No columns chosen';
+    }
+
+    setAllAttributes(on) {
+        document.querySelectorAll('#networkAttrColumns input').forEach(el => { el.checked = on; });
+        this.updateAttrCount();
     }
 
     imageLabelSettings() {
@@ -439,11 +480,12 @@ class NetworkWidget extends BaseWidgetClass {
                 columns: this.selectedColumns(),
                 separator: document.getElementById('networkSeparator').value,
                 mode: document.getElementById('networkMode').value,
+                attributeColumns: this.selectedAttributes(),
                 ...this.imageLabelSettings()
             });
 
             const s = network.stats;
-            let report = `${s.images} images, ${s.values} values, ${s.edges} links.`;
+            let report = `${s.images} images, ${s.values} metadata, ${s.edges} links.`;
             if (s.isolatedImages) report += ` ${s.isolatedImages} image(s) without links.`;
             document.getElementById('networkReport').textContent = report;
 

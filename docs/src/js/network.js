@@ -121,6 +121,12 @@ class NetworkBuilder {
         // Labels on image nodes: 'none' (default), 'filename' or 'column'
         const imageLabel = options.imageLabel || 'none';
         const labelColumn = options.labelColumn || '';
+        // The first node type. Today it is always the images, but image networks can also be
+        // built without the images themselves (IDs, URLs, AI outputs as nodes). Keeping the kind
+        // in one place, and marking these nodes as `primary`, prepares the code for that.
+        const itemKind = options.itemKind || 'image';
+        // Metadata columns copied onto image nodes as attributes. Undefined = all (older callers).
+        const attributeColumns = Array.isArray(options.attributeColumns) ? new Set(options.attributeColumns) : null;
 
         if (!columns.length) throw Error('Choose at least one column to connect the images.');
 
@@ -135,7 +141,10 @@ class NetworkBuilder {
         const skip = new Set(['fileobject', 'inm_status']);
         const fieldSet = new Set();
         rows.forEach(r => Object.keys(r).forEach(k => {
-            if (!skip.has(k) && typeof r[k] !== 'object') fieldSet.add(k);
+            if (skip.has(k) || typeof r[k] === 'object') return;
+            // The filename and the image always travel with the node; other columns only when chosen
+            if (attributeColumns && !attributeColumns.has(k) && k !== 'inm_filename' && k !== 'inm_imgdataurl') return;
+            fieldSet.add(k);
         }));
         // Columns named like ImgNetMaker's own node fields (label, kind, image) are
         // kept under a new name instead of being overwritten, e.g. image -> image_original
@@ -184,7 +193,8 @@ class NetworkBuilder {
             nodes.push({
                 id,
                 label,
-                kind: 'image',
+                kind: itemKind,
+                primary: true,
                 image: row.inm_filename || '',
                 dataUrl: row.inm_imgdataurl || '',
                 attributes
@@ -247,7 +257,7 @@ class NetworkBuilder {
             });
         }
 
-        const imageCount = nodes.filter(n => n.kind === 'image').length;
+        const imageCount = nodes.filter(n => n.primary).length;
         return {
             nodes,
             edges,
@@ -324,7 +334,7 @@ class NetworkBuilder {
         const nodeData = {};
         nodes.forEach(n => {
             const d = {label: n.label, kind: n.kind};
-            if (n.kind === 'image') {
+            if (n.primary) {
                 d.image = n.image;
                 if (n.dataUrl) d.inm_imgdataurl = n.dataUrl;
                 metaFields.forEach(f => {
@@ -462,7 +472,7 @@ class NetworkBuilder {
         out.push('    <nodes>');
         nodes.forEach(n => {
             const values = {kind: n.kind};
-            if (n.kind === 'image') {
+            if (n.primary) {
                 values.image = n.image;
                 if (n.dataUrl && (includeDataUrl || !n.dataUrl.startsWith('data:'))) values.inm_imgdataurl = n.dataUrl;
                 metaFields.forEach(f => {
