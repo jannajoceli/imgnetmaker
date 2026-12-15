@@ -287,11 +287,25 @@ class NetworkBuilder {
         return p;
     }
 
+    /**
+     * Gephi Lite field type for a metadata column:
+     * 'number' when every filled value is numeric (so nodes can be sized or ranked by it),
+     * 'category' when a few values repeat (so nodes can be coloured by it, e.g. clusters),
+     * otherwise 'text'.
+     */
     static fieldType(values) {
-        const filled = values.filter(v => v !== undefined && v !== null && v !== '');
+        const filled = values.filter(v => v !== undefined && v !== null && String(v).trim() !== '');
         if (!filled.length) return 'text';
-        if (filled.every(v => !isNaN(Number(v)) && String(v).trim() !== '')) return 'number';
+        if (filled.every(v => NetworkBuilder.isNumeric(v))) return 'number';
+        const distinct = new Set(filled.map(v => String(v).trim())).size;
+        if (filled.length >= 2 && distinct <= 50 && distinct <= filled.length / 2) return 'category';
         return 'text';
+    }
+
+    static isNumeric(v) {
+        if (typeof v === 'number') return isFinite(v);
+        const t = String(v).trim();
+        return t !== '' && isFinite(Number(t));
     }
 
     /**
@@ -304,6 +318,8 @@ class NetworkBuilder {
 
         const reserved = new Set(['label', 'kind', 'image', 'inm_imgdataurl']);
         const metaFields = fields.filter(f => !reserved.has(f));
+        const types = {};
+        metaFields.forEach(f => { types[f] = NetworkBuilder.fieldType(nodes.map(n => n.attributes[f])); });
 
         const nodeData = {};
         nodes.forEach(n => {
@@ -312,7 +328,10 @@ class NetworkBuilder {
                 d.image = n.image;
                 if (n.dataUrl) d.inm_imgdataurl = n.dataUrl;
                 metaFields.forEach(f => {
-                    if (n.attributes[f] !== undefined) d[f] = n.attributes[f];
+                    const v = n.attributes[f];
+                    if (v === undefined) return;
+                    // Numbers travel as numbers, so Gephi Lite can size and rank by them
+                    d[f] = types[f] === 'number' ? Number(String(v).trim()) : v;
                 });
             }
             nodeData[n.id] = d;
@@ -332,10 +351,7 @@ class NetworkBuilder {
             {id: 'image', itemType: 'nodes', type: 'text'},
             // Declared as "url" so Gephi Lite offers it in Appearance > Images
             {id: 'inm_imgdataurl', itemType: 'nodes', type: 'url'},
-            ...metaFields.map(f => ({
-                id: f, itemType: 'nodes',
-                type: NetworkBuilder.fieldType(nodes.map(n => n.attributes[f]))
-            }))
+            ...metaFields.map(f => ({id: f, itemType: 'nodes', type: types[f]}))
         ];
 
         const appearance = {
@@ -438,7 +454,9 @@ class NetworkBuilder {
         out.push('  <meta><creator>ImgNetMaker</creator></meta>');
         out.push('  <graph defaultedgetype="undirected" mode="static">');
         out.push('    <attributes class="node" mode="static">');
-        attrs.forEach(a => out.push(`      <attribute id="${x(a)}" title="${x(a)}" type="string"/>`));
+        // Numeric columns are declared as numbers, so Gephi can size and rank nodes by them
+        const numeric = new Set(metaFields.filter(f => NetworkBuilder.fieldType(nodes.map(n => n.attributes[f])) === 'number'));
+        attrs.forEach(a => out.push(`      <attribute id="${x(a)}" title="${x(a)}" type="${numeric.has(a) ? 'double' : 'string'}"/>`));
         out.push('    </attributes>');
         out.push('    <attributes class="edge" mode="static"></attributes>');
         out.push('    <nodes>');
