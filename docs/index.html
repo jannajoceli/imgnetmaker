@@ -149,7 +149,7 @@
             <div class="how">
               <div><span>Input</span><p>A CSV with a column of image URLs (e.g. <code>image_url</code>) and any metadata columns (id, author, date…).</p></div>
               <div><span>What it does</span><p>Downloads each image at full size, gives it a clean filename and makes a data URL.</p></div>
-              <div><span>Output</span><p>A ZIP with the images and the CSV with <code>inm_status</code>, <code>inm_filename</code> and <code>inm_imgdataurl</code> added.</p></div>
+              <div><span>Output</span><p>A ZIP with the images and the CSV with <code>inm_status</code>, <code>inm_filename</code> and <code>inm_imgdataurl</code> added. Also one JSON file with small copies of the images.</p></div>
             </div>
           </details>
           <a class="start" href="src/index.html?mode=getimg">Start with a CSV <span aria-hidden="true">→</span></a>
@@ -167,13 +167,13 @@
             <div class="how">
               <div><span>Input</span><p>A folder of images, and optionally a metadata CSV with the image filenames.</p></div>
               <div><span>What it does</span><p>Reads the images in your browser and makes a data URL for each.</p></div>
-              <div><span>Output</span><p>A CSV with <code>inm_filename</code> and <code>inm_imgdataurl</code>.</p></div>
+              <div><span>Output</span><p>A CSV with <code>inm_filename</code> and <code>inm_imgdataurl</code>. Also one JSON file with small copies of the images.</p></div>
             </div>
           </details>
           <a class="start" href="src/index.html?mode=geturl">Start with a folder <span aria-hidden="true">→</span></a>
         </section>
       </div>
-      <p class="either"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v14m0 0l-5-5m5 5l5-5"/></svg>Either way you get images + data URLs, then build the network.</p>
+      <p class="either"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v14m0 0l-5-5m5 5l5-5"/></svg>Either way you get images + data URLs, then arrange them visually or build the network.</p>
     </section>
 
     <section class="group" aria-labelledby="directlabel">
@@ -200,7 +200,7 @@
   </main>
 
   <footer class="wrap">
-    <span>ImgNetMaker · Public Beta v0.2.1-beta · <a href="https://github.com/jannajoceli/imgnetmaker" target="_blank" rel="noopener">GitHub</a></span>
+    <span>ImgNetMaker · Public Beta v0.3.0-beta · <a href="https://github.com/jannajoceli/imgnetmaker" target="_blank" rel="noopener">GitHub</a></span>
     <span>Made with ♡ &amp; ✨ by Janna Joceli Omena &amp; <a href="https://github.com/jannajoceli/imgnetmaker#credits" target="_blank" rel="noopener">collaborators</a></span>
   </footer>
 

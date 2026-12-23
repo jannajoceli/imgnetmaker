@@ -12,13 +12,21 @@ Everything runs in your browser; nothing is uploaded.
 
 ## Three ways in
 
-1. **Image URLs** (CSV with image links → images + data URLs). Downloads each image at full size, gives it a clean filename and a Base64 data URL, and returns a ZIP with the images and the enriched CSV (`inm_status`, `inm_filename`, `inm_imgdataurl`).
-2. **Image folder** (folder of images → data URLs). Reads images already on your computer; nothing is downloaded and your folder stays as it is. Optionally add a metadata CSV, matched to the image filenames.
+1. **Image URLs** (CSV with image links → images + data URLs). Downloads each image at full size, gives it a clean filename and a Base64 data URL, and returns a ZIP with the images and the enriched CSV (`inm_status`, `inm_filename`, `inm_imgdataurl`). You can also download one JSON file with small copies of the images.
+2. **Image folder** (folder of images → data URLs). Reads images already on your computer; nothing is downloaded and your folder stays as it is. Optionally add a metadata CSV, matched to the image filenames. The JSON file is available here too.
 3. **Network only** (CSV or JSON → network file). For data that already holds the images, such as an earlier ImgNetMaker run: one row per image, with a column holding the image (data URL or web link) and metadata columns.
 
 All three end in **network building**: choose the columns that connect the images (e.g. hashtags, accounts), as images ↔ values (bipartite) or images linked by shared values, and download the network file.
 
 Sample data for each path is in [`network-building-data-sample/`](network-building-data-sample/).
+
+## Arranging the images visually
+
+After either of the first two paths, **Download JSON file** gives one file with a small copy of every image as a data URL (256 px or 128 px). It opens in [Collective Image Lab](https://jannajoceli.github.io/collective-image-lab/), which arranges up to 3,000 images by similarity, content or hue, or in any tool that reads data URLs:
+
+```json
+{"format": "image-data-urls/1", "image_size": 256, "count": 1, "images": [{"name": "a.jpg", "data": "data:image/jpeg;base64,..."}]}
+```
 
 ## Opening the network in Gephi Lite
 
@@ -34,6 +42,8 @@ Some image hosts (e.g. Pinterest's `i.pinimg.com`) block downloads from other we
 
 RedNote (Xiaohongshu) image links from Zeeschuimer are signed and expire; ImgNetMaker fetches the same image from `ci.xiaohongshu.com` as a JPEG, 1080 px wide (`RequestModule.REDNOTE_WIDTH`). When cells hold several image URLs (e.g. RedNote carousels), choose *First image per post* (default; the full list is kept in `inm_all_image_urls`) or *All images (carousel)*, one row per image. Columns `inm_image_index` and `inm_image_count` give each image's position.
 
+YouTube thumbnails (`i.ytimg.com`): YouTube places the upright picture of a Short in a wide thumbnail and fills the sides with the same picture, enlarged and darkened. ImgNetMaker recognises this pattern and, by default, trims the sides, keeping a thin strip of each (`Utils.SHORTS_STRIP`); choose *Keep as YouTube gives them* to leave them. The column `inm_youtube_shape` says `upright (Shorts)` or `wide or square`, a distinction the YouTube API does not make. It is read from the image: Shorts with plain bars count as `wide or square`. Filenames start with the video ID, and `hqdefault` is used when a video has no `maxresdefault`.
+
 ## Local development
 
 ImgNetMaker is plain HTML, CSS and JavaScript in the [`docs/`](docs/) folder, deployed with GitHub Pages. No build step and no server.
@@ -44,14 +54,15 @@ ImgNetMaker is plain HTML, CSS and JavaScript in the [`docs/`](docs/) folder, de
 
 ## Versions
 
-- **v0.2.0-beta (2026)**: the current version, rebuilt with network building. See [Releases](https://github.com/jannajoceli/imgnetmaker/releases).
+- **v0.3.0-beta (2026)**: the current version. Adds the JSON file for arranging images visually, and YouTube Shorts handling.
+- **v0.2.0-beta (2026)**: rebuilt with network building. See [Releases](https://github.com/jannajoceli/imgnetmaker/releases).
 - **v0.1.0-beta (2025)**: the first version, including the image-analysis scripts and notebooks used during the project. Its code remains available in the repository history at commit [`513f395`](https://github.com/jannajoceli/imgnetmaker/tree/513f39531c87b2dcb824c32db061131a0ba697b7).
 
 ## Credits
 
 ImgNetMaker is conceived and led by Janna Joceli Omena (concept, method and interface design). Contributors are acknowledged under the version they worked on.
 
-### Version 2 · v0.2.0-beta (2026)
+### Version 2 · v0.2.0-beta to v0.3.0-beta (2026)
 
 Rebuilt by Janna Joceli Omena through method-driven vibe coding with Claude (Anthropic). Builds on the Version 1 code base. New in this version:
 
@@ -60,6 +71,7 @@ Rebuilt by Janna Joceli Omena through method-driven vibe coding with Claude (Ant
 * Image downloads from hosts that block other websites (e.g. Pinterest), and from RedNote (Xiaohongshu), including posts with several images.
 * Excel files accepted in all table uploads, including .xlsx files saved as .csv.
 * A redesigned, minimal welcome page and interface.
+* v0.3.0-beta: a JSON file with small copies of the images, for arranging up to 3,000 of them in Collective Image Lab; recognition and trimming of YouTube Shorts thumbnails.
 
 ### Version 1 · v0.1.0-beta (2025)
 
