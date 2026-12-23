@@ -193,6 +193,11 @@ class Utils {
         return /^https?:\/\/(?:i\d*\.ytimg|img\.youtube)\.com\/(?:vi|vi_webp|an_webp)\//i.test(url || '');
     }
 
+    /** The names ImgNetMaker gives to YouTube thumbnails: video ID, then YouTube's own name */
+    static isYoutubeFilename(name) {
+        return /(?:^|\/)[\w-]{11}_(?:maxres|sd|hq|mq)?(?:default|[0-3])(?:_\d+)?\.(?:jpe?g|webp)$/i.test(name || '');
+    }
+
     /**
      * YouTube places the upright picture of a Short in the middle of a wide thumbnail and
      * fills both sides with the same picture, enlarged to the full width and darkened.

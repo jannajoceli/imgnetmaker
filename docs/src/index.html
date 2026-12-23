@@ -10,13 +10,13 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
 
-  <script src="js/util.js?v=2026-12-23d"></script>
+  <script src="js/util.js?v=2026-12-23e"></script>
   <script src="js/events.js"></script>
-  <script src="js/model.js?v=2026-12-23c"></script>
+  <script src="js/model.js?v=2026-12-23e"></script>
   <script src="js/view.js?v=2026-12-23c"></script>
   <script src="js/network.js?v=2026-12-15b"></script>
   <script src="js/network-widget.js?v=2026-12-23c"></script>
-  <script src="js/json-widget.js?v=2026-12-23a"></script>
+  <script src="js/json-widget.js?v=2026-12-23e"></script>
   <script src="js/app.js?v=2026-12-23a"></script>
   <script>
     // Page title for each starting point
@@ -193,7 +193,8 @@
           <fieldset class="network-fieldset">
             <legend>Image size in the JSON file</legend>
             <div class="json-sizes">
-              <label class="network-size json-size"><input type="radio" name="jsonSize" value="256" checked> <strong>256 px</strong> <span class="suggested">Suggested</span> <span class="json-what">Sharper when you zoom in</span> <span class="json-cost"></span></label>
+              <label class="network-size json-size"><input type="radio" name="jsonSize" value="512"> <strong>512 px</strong> <span class="suggested" hidden>Suggested</span> <span class="json-what">Sharpest, for looking closely at single images</span> <span class="json-cost"></span></label>
+              <label class="network-size json-size"><input type="radio" name="jsonSize" value="256" checked> <strong>256 px</strong> <span class="suggested">Suggested</span> <span class="json-what">Good for most collections</span> <span class="json-cost"></span></label>
               <label class="network-size json-size"><input type="radio" name="jsonSize" value="128"> <strong>128 px</strong> <span class="suggested" hidden>Suggested</span> <span class="json-what">Lighter, for older laptops</span> <span class="json-cost"></span></label>
             </div>
           </fieldset>

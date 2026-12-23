@@ -144,7 +144,7 @@ class JsonWidget extends BaseWidgetClass {
 
     /** Average file size (KB) and opening time (ms) per image, by size in pixels */
     static get COST() {
-        return {256: {kb: 24, ms: 1.3}, 128: {kb: 9, ms: 0.7}};
+        return {512: {kb: 62, ms: 3}, 256: {kb: 24, ms: 1.3}, 128: {kb: 9, ms: 0.7}};
     }
 
     updateEstimates(count) {

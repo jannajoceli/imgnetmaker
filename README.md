@@ -22,7 +22,7 @@ Sample data for each path is in [`network-building-data-sample/`](network-buildi
 
 ## Arranging the images visually
 
-After either of the first two paths, **Download JSON file** gives one file with a small copy of every image as a data URL (256 px or 128 px). It opens in [Collective Image Lab](https://jannajoceli.github.io/collective-image-lab/), which arranges up to 3,000 images by similarity, content or hue, or in any tool that reads data URLs:
+After either of the first two paths, **Download JSON file** gives one file with a small copy of every image as a data URL (512, 256 or 128 px). It opens in [Collective Image Lab](https://jannajoceli.github.io/collective-image-lab/), which arranges up to 3,000 images by similarity, content or hue, or in any tool that reads data URLs:
 
 ```json
 {"format": "image-data-urls/1", "image_size": 256, "count": 1, "images": [{"name": "a.jpg", "data": "data:image/jpeg;base64,..."}]}
@@ -42,7 +42,7 @@ Some image hosts (e.g. Pinterest's `i.pinimg.com`) block downloads from other we
 
 RedNote (Xiaohongshu) image links from Zeeschuimer are signed and expire; ImgNetMaker fetches the same image from `ci.xiaohongshu.com` as a JPEG, 1080 px wide (`RequestModule.REDNOTE_WIDTH`). When cells hold several image URLs (e.g. RedNote carousels), choose *First image per post* (default; the full list is kept in `inm_all_image_urls`) or *All images (carousel)*, one row per image. Columns `inm_image_index` and `inm_image_count` give each image's position.
 
-YouTube thumbnails (`i.ytimg.com`): YouTube places the upright picture of a Short in a wide thumbnail and fills the sides with the same picture, enlarged and darkened. ImgNetMaker recognises this pattern and, by default, trims the sides, keeping a thin strip of each (`Utils.SHORTS_STRIP`). It also cuts the black bars above and below YouTube's 4:3 stills; choose *Keep as YouTube gives them* to leave them. The column `inm_youtube_shape` says `upright (Shorts)` or `wide or square`, a distinction the YouTube API does not make. It is read from the image: Shorts with plain bars count as `wide or square`. Filenames start with the video ID, and `hqdefault` is used when a video has no `maxresdefault`.
+YouTube thumbnails (`i.ytimg.com`): YouTube places the upright picture of a Short in a wide thumbnail and fills the sides with the same picture, enlarged and darkened. ImgNetMaker recognises this pattern and, by default, trims the sides, keeping a thin strip of each (`Utils.SHORTS_STRIP`). It also cuts the black bars above and below YouTube's 4:3 stills; choose *Keep as YouTube gives them* to leave them. YouTube thumbnails you downloaded earlier are trimmed too when you start from a folder, recognised by their filename (video ID and YouTube's own name, e.g. `9M2KD6tSkHQ_hq3.jpg`). Images from other platforms are never trimmed. The column `inm_youtube_shape` says `upright (Shorts)` or `wide or square`, a distinction the YouTube API does not make. It is read from the image: Shorts with plain bars count as `wide or square`. Filenames start with the video ID, and `hqdefault` is used when a video has no `maxresdefault`.
 
 ## Local development
 

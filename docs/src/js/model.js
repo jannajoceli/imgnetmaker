@@ -519,6 +519,21 @@ BaseDataSource.prototype.splitMultiUrlRows = function (column, mode = 'first') {
 class FolderDataSource extends BaseDataSource {
 
     /**
+     * YouTube thumbnails downloaded earlier (e.g. "9M2KD6tSkHQ_hq3.jpg") still have
+     * their black bars or dark sides: they are trimmed when the image is used.
+     */
+    async fullSizeImage(row) {
+        const blob = await super.fullSizeImage(row);
+        if (!blob || !Utils.isYoutubeFilename(row.inm_filename)) return blob;
+        try {
+            return (await Utils.readShortsThumbnail(blob)).blob;
+        } catch (error) {
+            return blob;
+        }
+    }
+
+
+    /**
      * Loads uploaded file names and objects
      *
      * @param {File[]} files
