@@ -9,7 +9,13 @@ class WarpShader {
     this.logoSrc = logoSrc;
 
     // Follow the mouse settings
-    this.followSpeed = 0.005;
+    this.followSpeed = 0.15; // share of the distance covered per second
+
+    // Seconds for one full wave. Slow on purpose: faster made people dizzy.
+    this.wavePeriod = 20;
+    this.lastFrame = null;
+    this.stillImage = window.matchMedia
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.focusX = Math.random() * window.innerWidth;
     this.focusY = Math.random() * window.innerHeight;
     this.targetX = this.focusX;
@@ -43,7 +49,7 @@ class WarpShader {
       uTexAspect: { value: 1.0 }, // width / height of the source image
       uTime: { value: 0.0 },
       uFocus: { value: new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2) },
-      uWarpStrength: { value: 15.0 },
+      uWarpStrength: { value: this.stillImage ? 0.0 : 12.0 },
       uAlpha: { value: 1.0 },
       uExitProgress: { value: 0.0 },
       uIsExiting: { value: 0 },
@@ -79,7 +85,7 @@ class WarpShader {
           
           // Warp or exit offsets
           if (uIsExiting == 0) {
-              float warp = sin(dist * 0.02 - uTime) * uWarpStrength;
+              float warp = sin(dist * 0.014 - uTime) * uWarpStrength;
               uv = pos + normalize(toFocus) * warp;
           } else {
               uv = pos + normalize(toFocus) * uExitProgress;
@@ -209,18 +215,24 @@ class WarpShader {
 
   animate() {
 
+    // Measured in seconds, so the speed is the same on 60 Hz and 120 Hz screens
+    const now = performance.now();
+    const seconds = this.lastFrame === null ? 0 : Math.min(0.1, (now - this.lastFrame) / 1000);
+    this.lastFrame = now;
+
     // Smooth follow: move current focus toward target
-    this.focusX += (this.targetX - this.focusX) * this.followSpeed;
-    this.focusY += (this.targetY - this.focusY) * this.followSpeed;
+    const follow = 1 - Math.exp(-this.followSpeed * seconds);
+    this.focusX += (this.targetX - this.focusX) * follow;
+    this.focusY += (this.targetY - this.focusY) * follow;
 
     // Update shader uniform
     this.uniforms.uFocus.value.set(this.focusX, window.innerHeight - this.focusY);
     this.animationId = requestAnimationFrame(() => this.animate());
-    this.uniforms.uTime.value += 0.02;
+    this.uniforms.uTime.value += seconds * 2 * Math.PI / this.wavePeriod;
 
     if (this.uniforms.uIsExiting.value === 1) {
-      this.uniforms.uExitProgress.value += 2.0;
-      this.uniforms.uAlpha.value -= 0.01;
+      this.uniforms.uExitProgress.value += 60 * seconds;
+      this.uniforms.uAlpha.value -= 0.7 * seconds;
 
       if (this.uniforms.uAlpha.value <= 0.0) {
         cancelAnimationFrame(this.animationId);
