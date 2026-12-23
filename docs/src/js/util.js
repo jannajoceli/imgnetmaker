@@ -107,6 +107,11 @@ class Utils {
         try {
             const urlObj = new URL(url);
             let filename = urlObj.pathname.split("/").pop() || `image_${index}`;
+
+            // YouTube gives every thumbnail the same name (maxresdefault.jpg):
+            // put the video ID in front, so an image can be traced to its video
+            const video = /^\/(?:vi|vi_webp|an_webp)\/([\w-]{6,})\//.exec(urlObj.pathname);
+            if (video && /(^|\.)(ytimg|youtube)\.com$/i.test(urlObj.hostname)) filename = `${video[1]}_${filename}`;
             
             // Remove query parameters if they exist
             filename = filename.split('?')[0];

@@ -265,6 +265,9 @@ class RequestModule {
                 if (candidate !== url && !alts.includes(candidate)) alts.push(candidate);
             }
         }
+        // YouTube: older or smaller videos have no maxresdefault; hqdefault always exists
+        const yt = /^(https?:\/\/i\d*\.ytimg\.com\/vi\/[\w-]+\/)(?:maxresdefault|sddefault)\.jpg/i.exec(url || '');
+        if (yt) alts.push(`${yt[1]}hqdefault.jpg`);
         return alts;
     }
 
