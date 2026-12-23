@@ -10,7 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
 
-  <script src="js/util.js?v=2026-12-23c"></script>
+  <script src="js/util.js?v=2026-12-23d"></script>
   <script src="js/events.js"></script>
   <script src="js/model.js?v=2026-12-23c"></script>
   <script src="js/view.js?v=2026-12-23c"></script>
@@ -114,12 +114,12 @@
               <span id="multiImageInfo" class="input-info"></span>
             </div>
             <div id="shortsWrapper" class="input-wrapper input-wrapper-select" hidden>
-              <label for="shortsMode">YouTube Shorts thumbnails</label>
+              <label for="shortsMode">YouTube thumbnails</label>
               <select id="shortsMode">
-                <option value="trim">Trim the dark sides</option>
+                <option value="trim">Trim dark sides and black bars</option>
                 <option value="keep">Keep as YouTube gives them</option>
               </select>
-              <span class="input-info">A thin strip stays on each side, to show it is a Short.</span>
+              <span class="input-info">Shorts keep a thin strip on each side, to show what they are.</span>
             </div>
             <button id="fetchBtn" class="button-inline primary">Download images</button>
           </div>

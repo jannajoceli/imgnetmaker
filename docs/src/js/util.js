@@ -246,7 +246,32 @@ class Utils {
             const two = compare(Math.ceil(w - left) + 3, w - 3);
             result.score = Math.min(one.match, two.match);
             result.upright = result.score > 0.6 && one.darker < 0.8 && two.darker < 0.8;
-            if (!result.upright || !trim) return result;
+            if (!trim) return result;
+
+            // YouTube's 4:3 stills of wide videos (hqdefault, hq1...) have black bars above and below
+            if (!result.upright) {
+                if (Math.abs(img.width / img.height - 4 / 3) > 0.03) return result;
+                const bar = Math.floor(h * 0.125) - 2;
+                let sum = 0, bright = 0, count = 0;
+                for (let y = 0; y < bar; y++) {
+                    for (const row of [y, h - 1 - y]) {
+                        for (let x = 0; x < w; x += 2) {
+                            const v = light(x, row);
+                            sum += v; count++;
+                            if (v > 32) bright++;
+                        }
+                    }
+                }
+                if (sum / count > 14 || bright / count > 0.01) return result;
+                const wide = document.createElement('canvas');
+                wide.width = img.width;
+                wide.height = Math.round(img.width * 9 / 16);
+                wide.getContext('2d').drawImage(img, 0, Math.round((img.height - wide.height) / 2),
+                    img.width, wide.height, 0, 0, wide.width, wide.height);
+                result.blob = await new Promise((resolve, reject) =>
+                    wide.toBlob(b => (b ? resolve(b) : reject(new Error('Could not trim the image'))), 'image/jpeg', 0.92));
+                return result;
+            }
 
             const middleWidth = img.height * ratio;
             const width = Math.round(middleWidth * (1 + 2 * Utils.SHORTS_STRIP));
