@@ -22,6 +22,10 @@ Sample data for each path is in [`network-building-data-sample/`](network-buildi
 
 ## Arranging the images visually
 
+![From a folder of images in ImgNetMaker to an arrangement in Collective Image Lab](media/folder-to-3000-images.gif)
+
+*From a folder of 2,979 YouTube thumbnails to one JSON file, arranged by similarity in Collective Image Lab (sped up).*
+
 After either of the first two paths, **Download JSON file** gives one file with a small copy of every image as a data URL (512, 256 or 128 px). It opens in [Collective Image Lab](https://jannajoceli.github.io/collective-image-lab/), which arranges up to 3,000 images by similarity, content or hue, or in any tool that reads data URLs:
 
 ```json
