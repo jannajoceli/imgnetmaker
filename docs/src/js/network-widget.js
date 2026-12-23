@@ -286,7 +286,8 @@ class NetworkWidget extends BaseWidgetClass {
             || headers.find(looksLikeImage) || '';
 
         let nameGuess = headers.includes('inm_filename') ? 'inm_filename'
-            : headers.find(h => /file.?name|filename|image.?id|^id$|_id$/i.test(h) && h !== imageGuess) || '';
+            : headers.find(h => /file.?name|filename|image.?id|^id$|_id$/i.test(h) && h !== imageGuess)
+            || (imageGuess === 'data' && headers.includes('name') ? 'name' : ''); // ImgNetMaker's JSON file
 
         const fill = (id, guess, emptyLabel) => {
             const select = document.getElementById(id);

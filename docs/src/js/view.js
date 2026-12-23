@@ -59,6 +59,7 @@ class PageWidget extends BaseWidgetClass {
         this.fetchWidget = new FetchWidget('fetchWidget', this);
         this.thumbsWidget = new ThumbsWidget( 'thumbsWidget', this);
         this.networkWidget = new NetworkWidget('networkWidget', this);
+        this.jsonWidget = new JsonWidget('jsonWidget', this);
 
         this.initEvents();
     }
@@ -77,6 +78,7 @@ class PageWidget extends BaseWidgetClass {
         this.fetchWidget.reset();
         this.thumbsWidget.reset();
         this.networkWidget.reset();
+        this.jsonWidget.reset();
 
         this.clearStage();
         this.setStage('start');

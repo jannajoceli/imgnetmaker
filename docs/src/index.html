@@ -13,10 +13,11 @@
   <script src="js/util.js?v=2026-12-14a"></script>
   <script src="js/events.js"></script>
   <script src="js/model.js?v=2026-12-14a"></script>
-  <script src="js/view.js?v=2026-12-07e"></script>
+  <script src="js/view.js?v=2026-12-23a"></script>
   <script src="js/network.js?v=2026-12-15b"></script>
-  <script src="js/network-widget.js?v=2026-12-15b"></script>
-  <script src="js/app.js?v=2026-12-07e"></script>
+  <script src="js/network-widget.js?v=2026-12-23a"></script>
+  <script src="js/json-widget.js?v=2026-12-23a"></script>
+  <script src="js/app.js?v=2026-12-23a"></script>
   <script>
     // Page title for each starting point
     (function () {
@@ -42,7 +43,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/band.css?v=2026-12-14b">
-  <link rel="stylesheet" href="css/v2.css?v=2026-12-15b">
+  <link rel="stylesheet" href="css/v2.css?v=2026-12-23a">
 </head>
 <body>
   <div id="pageWidget" class="stage-start">
@@ -170,11 +171,30 @@
         </div>
 
         <div class="box hide show-stage-ready">
+          <p id="readySummary" class="ready-summary"></p>
           <button id="downloadZipBtn" class="button primary hide show-stage-ready-zip">Download ZIP ↓</button>
           <button id="downloadCsvBtn" class="button primary hide show-stage-ready-csv">Download CSV ↓</button>
           <button id="startOverBtn" class="button">Start over</button>
           <p class="download-note hide show-stage-ready-zip"><strong>The ZIP holds:</strong> an <code>images/</code> folder with the full-size images, and your CSV enhanced with <code>inm_status</code>, <code>inm_filename</code> and <code>inm_imgdataurl</code> for each image.</p>
           <p class="download-note hide show-stage-ready-csv"><strong>The CSV holds:</strong> one row per image with <code>inm_filename</code> and <code>inm_imgdataurl</code>. Your images stay where they are.</p>
+        </div>
+
+        <div id="jsonWidget" class="box json-box hide show-stage-ready">
+          <h2 class="json-title">Arrange the images visually</h2>
+          <p class="json-text">One small file with all your images as data URLs. It opens much faster than a folder.</p>
+          <fieldset class="network-fieldset">
+            <legend>Image size in the JSON file</legend>
+            <div class="json-sizes">
+              <label class="network-size json-size"><input type="radio" name="jsonSize" value="256" checked> <strong>256 px</strong> <span class="suggested">Suggested</span> <span class="json-what">Sharper when you zoom in</span> <span class="json-cost"></span></label>
+              <label class="network-size json-size"><input type="radio" name="jsonSize" value="128"> <strong>128 px</strong> <span class="suggested" hidden>Suggested</span> <span class="json-what">Lighter, for older laptops</span> <span class="json-cost"></span></label>
+            </div>
+          </fieldset>
+          <p id="jsonLimitNote" class="network-hint" hidden></p>
+          <div class="json-download">
+            <button id="jsonBtn" class="primary">Download JSON file ↓</button>
+            <span class="network-hint">Opens in <a href="https://jannajoceli.github.io/collective-image-lab/" target="_blank" rel="noopener">Collective Image Lab</a> or any tool that reads data URLs.</span>
+          </div>
+          <span id="jsonReport" class="network-hint" role="status"></span>
         </div>
 
         <div id="networkWidget" class="box network-box hide show-stage-ready show-stage-network">
