@@ -10,12 +10,12 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
 
-  <script src="js/util.js?v=2026-12-23b"></script>
+  <script src="js/util.js?v=2026-12-23c"></script>
   <script src="js/events.js"></script>
-  <script src="js/model.js?v=2026-12-23b"></script>
-  <script src="js/view.js?v=2026-12-23a"></script>
+  <script src="js/model.js?v=2026-12-23c"></script>
+  <script src="js/view.js?v=2026-12-23c"></script>
   <script src="js/network.js?v=2026-12-15b"></script>
-  <script src="js/network-widget.js?v=2026-12-23a"></script>
+  <script src="js/network-widget.js?v=2026-12-23c"></script>
   <script src="js/json-widget.js?v=2026-12-23a"></script>
   <script src="js/app.js?v=2026-12-23a"></script>
   <script>
@@ -112,6 +112,14 @@
                 <option value="all">All images (carousel)</option>
               </select>
               <span id="multiImageInfo" class="input-info"></span>
+            </div>
+            <div id="shortsWrapper" class="input-wrapper input-wrapper-select" hidden>
+              <label for="shortsMode">YouTube Shorts thumbnails</label>
+              <select id="shortsMode">
+                <option value="trim">Trim the dark sides</option>
+                <option value="keep">Keep as YouTube gives them</option>
+              </select>
+              <span class="input-info">A thin strip stays on each side, to show it is a Short.</span>
             </div>
             <button id="fetchBtn" class="button-inline primary">Download images</button>
           </div>

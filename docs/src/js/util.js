@@ -189,6 +189,79 @@ class Utils {
         });
     }
 
+    static isYoutubeThumbnail(url) {
+        return /^https?:\/\/(?:i\d*\.ytimg|img\.youtube)\.com\/(?:vi|vi_webp|an_webp)\//i.test(url || '');
+    }
+
+    /**
+     * YouTube places the upright picture of a Short in the middle of a wide thumbnail and
+     * fills both sides with the same picture, enlarged to the full width and darkened.
+     * This compares the sides with that enlarged picture, so dark or bordered
+     * thumbnails of ordinary videos are not mistaken for Shorts.
+     *
+     * @param {Blob} blob - A YouTube thumbnail
+     * @param {boolean} trim - Cut the sides, keeping a thin strip of each as a sign of a Short
+     * @returns {Promise<{upright: boolean, score: number, blob: Blob}>}
+     */
+    static async readShortsThumbnail(blob, trim = true) {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(blob);
+        try {
+            img.src = objectUrl;
+            await img.decode();
+            const ratio = 9 / 16;
+            const result = {upright: false, score: 0, blob};
+            if (img.width / img.height < 1.2) return result;
+
+            // Small copy: enough to compare the pictures
+            const h = 180, w = Math.round(h * img.width / img.height);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d', {willReadFrequently: true});
+            ctx.drawImage(img, 0, 0, w, h);
+            const px = ctx.getImageData(0, 0, w, h).data;
+            const light = (x, y) => {
+                const i = (y * w + x) * 4;
+                return 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            };
+            const middle = h * ratio, zoom = w / middle, left = (w - middle) / 2;
+
+            // Pearson correlation between each side and the enlarged middle
+            const compare = (from, to) => {
+                let n = 0, a = 0, b = 0, aa = 0, bb = 0, ab = 0;
+                for (let y = 4; y < h - 4; y += 2) {
+                    for (let x = from; x < to; x += 2) {
+                        const side = light(x, y);
+                        const source = light(
+                            Math.min(w - 1, Math.max(0, Math.round((x + 0.5 - w / 2) / zoom + w / 2 - 0.5))),
+                            Math.min(h - 1, Math.max(0, Math.round((y + 0.5 - h / 2) / zoom + h / 2 - 0.5))));
+                        n++; a += side; b += source; aa += side * side; bb += source * source; ab += side * source;
+                    }
+                }
+                const spread = Math.sqrt(Math.max(0, n * aa - a * a) * Math.max(0, n * bb - b * b));
+                return {match: spread > 0 ? (n * ab - a * b) / spread : 0, darker: b > 0 ? a / b : 1};
+            };
+            const one = compare(3, Math.floor(left) - 3);
+            const two = compare(Math.ceil(w - left) + 3, w - 3);
+            result.score = Math.min(one.match, two.match);
+            result.upright = result.score > 0.6 && one.darker < 0.8 && two.darker < 0.8;
+            if (!result.upright || !trim) return result;
+
+            const middleWidth = img.height * ratio;
+            const width = Math.round(middleWidth * (1 + 2 * Utils.SHORTS_STRIP));
+            const out = document.createElement('canvas');
+            out.width = width;
+            out.height = img.height;
+            out.getContext('2d').drawImage(img, Math.round((img.width - width) / 2), 0, width, img.height, 0, 0, width, img.height);
+            result.blob = await new Promise((resolve, reject) =>
+                out.toBlob(b => (b ? resolve(b) : reject(new Error('Could not trim the image'))), 'image/jpeg', 0.92));
+            return result;
+        } finally {
+            URL.revokeObjectURL(objectUrl);
+        }
+    }
+
     static async createThumbnailFromBlob(blob, maxSize = 50) {
         return new Promise((resolve, reject) => {
             const img = new Image();
@@ -317,3 +390,6 @@ class Utils {
         }
     }
 }
+
+// Strip of each dark side kept on a trimmed YouTube Short, as a share of the picture width
+Utils.SHORTS_STRIP = 0.08;

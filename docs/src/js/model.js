@@ -27,7 +27,12 @@ class RequestModule {
     async process(dataSource,  fetchSettings) {
         this.reset();
 
+        this.trimShorts = fetchSettings.shorts !== 'keep';
         const nodes = dataSource.seeds(fetchSettings);
+        if (fetchSettings.method === 'http' && nodes.some(n => Utils.isYoutubeThumbnail(n.seed))) {
+            // Same columns in every row, so the column is always in the CSV
+            nodes.forEach(n => { n.row.inm_youtube_shape = ''; });
+        }
 
         let processed = 0;
         const total = nodes.length;
@@ -143,7 +148,14 @@ class RequestModule {
                 continue;
             }
 
-            const blob = await response.blob();
+            let blob = await response.blob();
+            if (Utils.isYoutubeThumbnail(url)) {
+                try {
+                    const short = await Utils.readShortsThumbnail(blob, this.trimShorts);
+                    blob = short.blob;
+                    nodeData.row.inm_youtube_shape = short.upright ? 'upright (Shorts)' : 'wide or square';
+                } catch (error) { /* not readable: reported just below */ }
+            }
             try {
                 // Only accept files the browser can display (e.g. not HEIC in Chrome)
                 nodeData.thumbnail = await Utils.createThumbnailFromBlob(blob);

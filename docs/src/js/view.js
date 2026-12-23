@@ -187,6 +187,7 @@ class FetchWidget extends BaseWidgetClass {
         if (data.method === 'http') {
             data.column = document.getElementById("urlColumn").value;
             data.multiImage = document.getElementById("multiImageMode").value;
+            data.shorts = document.getElementById("shortsMode").value;
         }
         else if (data.method === 'thumbnail') {
             data.column = 'fileobject';
@@ -224,6 +225,8 @@ class FetchWidget extends BaseWidgetClass {
         const column = document.getElementById("urlColumn").value;
         const wrapper = document.getElementById("multiImageWrapper");
         const rows = (this.rows || []).filter(row => row[column]);
+        document.getElementById("shortsWrapper").hidden =
+            !rows.some(row => Utils.isYoutubeThumbnail(String(row[column]).trim()));
         const counts = rows.map(row => Utils.splitUrls(row[column]).length);
         const multi = counts.filter(n => n > 1).length;
 

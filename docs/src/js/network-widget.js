@@ -321,7 +321,7 @@ class NetworkWidget extends BaseWidgetClass {
         const rows = this.rows();
         const columns = new Set();
         rows.forEach(r => Object.keys(r).forEach(k => {
-            if (!k.startsWith('inm_') && k !== 'fileobject' && k !== imageCol) columns.add(k);
+            if ((!k.startsWith('inm_') || k === 'inm_youtube_shape') && k !== 'fileobject' && k !== imageCol) columns.add(k);
         }));
 
         if (!columns.size) {
