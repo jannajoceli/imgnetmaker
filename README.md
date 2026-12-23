@@ -6,9 +6,9 @@ Everything runs in your browser; nothing is uploaded.
 
 **Live tool:** https://jannajoceli.github.io/imgnetmaker/
 
-![ImgNetMaker in use: from a CSV of image URLs to an image network in Gephi Lite](media/imgnetmaker-demo.gif)
+![ImgNetMaker in use: from a CSV of image URLs to an image network in Gephi Lite, then from a folder to 2,979 images arranged in Collective Image Lab](media/imgnetmaker-demo-2026-12.gif)
 
-*From a CSV of YouTube trending videos (US) to an image network in Gephi Lite: layout, node size by degree, communities and colours (sped up).*
+*From a CSV of YouTube trending videos (US) to an image network in Gephi Lite: layout, node size by degree, communities and colours. Then from a folder of 2,979 YouTube thumbnails to one JSON file, arranged by similarity in Collective Image Lab (sped up).*
 
 ## Three ways in
 
@@ -21,10 +21,6 @@ All three end in **network building**: choose the columns that connect the image
 Sample data for each path is in [`network-building-data-sample/`](network-building-data-sample/).
 
 ## Arranging the images visually
-
-![From a folder of images in ImgNetMaker to an arrangement in Collective Image Lab](media/folder-to-3000-images.gif)
-
-*From a folder of 2,979 YouTube thumbnails to one JSON file, arranged by similarity in Collective Image Lab (sped up).*
 
 After either of the first two paths, **Download JSON file** gives one file with a small copy of every image as a data URL (512, 256 or 128 px). It opens in [Collective Image Lab](https://jannajoceli.github.io/collective-image-lab/), which arranges up to 3,000 images by similarity, content or hue, or in any tool that reads data URLs:
 
