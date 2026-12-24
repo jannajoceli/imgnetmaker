@@ -18,14 +18,14 @@ Everything runs in your browser; nothing is uploaded.
 
 All three end in **network building**: choose the columns that connect the images (e.g. hashtags, accounts), as images ↔ values (bipartite) or images linked by shared values, and download the network file.
 
-Sample data for each path is in [`network-building-data-sample/`](network-building-data-sample/).
+Sample data for each path is in [`network-building-data-sample/`](network-building-data-sample/). For a larger test, `sample_4_christmas_youtube_3000_image_links.csv` lists 3,000 images from 795 YouTube videos about Christmas (video IDs and links only).
 
 ## Arranging the images visually
 
-After either of the first two paths, **Download JSON file** gives one file with a small copy of every image as a data URL (512, 256 or 128 px). It opens in [Collective Image Lab](https://jannajoceli.github.io/collective-image-lab/), which arranges up to 3,000 images by similarity, content or hue, or in any tool that reads data URLs:
+After either of the first two paths, **Download JSON file** gives one file with a small copy of every image as a data URL (512, 256 or 128 px), together with every column of the table you uploaded (`metadata`). It opens in [Collective Image Lab](https://jannajoceli.github.io/collective-image-lab/), which arranges up to 3,000 images by similarity, content or hue, or in any tool that reads data URLs:
 
 ```json
-{"format": "image-data-urls/1", "image_size": 256, "count": 1, "images": [{"name": "a.jpg", "data": "data:image/jpeg;base64,..."}]}
+{"format": "image-data-urls/1", "image_size": 256, "count": 1, "images": [{"name": "a.jpg", "data": "data:image/jpeg;base64,...", "metadata": {"account": "ana", "date": "2026-12-24"}}]}
 ```
 
 ## Opening the network in Gephi Lite
@@ -71,7 +71,7 @@ Rebuilt by Janna Joceli Omena through method-driven vibe coding with Claude (Ant
 * Image downloads from hosts that block other websites (e.g. Pinterest), and from RedNote (Xiaohongshu), including posts with several images.
 * Excel files accepted in all table uploads, including .xlsx files saved as .csv.
 * A redesigned, minimal welcome page and interface.
-* v0.3.0-beta: a JSON file with small copies of the images, for arranging up to 3,000 of them in Collective Image Lab; recognition of YouTube Shorts, and trimming of the dark sides and black bars in YouTube thumbnails.
+* v0.3.0-beta: a JSON file with small copies of the images and their metadata, for arranging up to 3,000 of them in Collective Image Lab; recognition of YouTube Shorts, and trimming of the dark sides and black bars in YouTube thumbnails.
 
 ### Version 1 · v0.1.0-beta (2025)
 

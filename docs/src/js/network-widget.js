@@ -271,6 +271,10 @@ class NetworkWidget extends BaseWidgetClass {
             });
             return row;
         };
+        // ImgNetMaker's own JSON file: its metadata columns keep their original names
+        if (/^image-data-urls/.test(json.format || '')) {
+            return records.map(r => ({...r.metadata, inm_filename: r.name, inm_imgdataurl: r.data}));
+        }
         return records.filter(r => r && typeof r === 'object').map(r => flatten(r, '', {}, 0));
     }
 

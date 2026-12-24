@@ -1,5 +1,6 @@
-ImgNetMaker sample data (synthetic, for testing only)
-All accounts, hashtags and dates are invented.
+ImgNetMaker sample data (for testing only)
+Samples 1 to 3 are synthetic: all accounts, hashtags and dates are invented.
+Sample 4 lists links to real YouTube videos.
 
 Entry 1 - "CSV with image URLs -> Images + Data URLs"
   sample_1_csv_with_image_urls.csv
@@ -23,6 +24,16 @@ Entry 3 - "CSV / JSON -> Network"  (images already embedded as data URLs)
     hashtags are lists, and author is nested (becomes author.handle
     and author.type).
   Connect the images through hashtags and/or account (author.handle).
+
+Larger test - "CSV with image URLs -> Images + Data URLs"
+  sample_4_christmas_youtube_3000_image_links.csv
+  3,000 images from 795 YouTube videos about Christmas: thumbnails and
+  video frames. Collected with YouTube searches on 23 December 2026.
+  Columns: videoId, image_url, video_url. Choose the column image_url.
+  To follow YouTube's rules on sharing data, the file has no titles,
+  descriptions, channels or view counts. With the video IDs you can collect
+  current metadata yourself, for example with YouTube Data Tools.
+  Some images may no longer be available.
 
 Opening the result
   Click "Download network file", then in Gephi Lite choose

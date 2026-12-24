@@ -4,7 +4,9 @@
  *
  * File format:
  * {"format": "image-data-urls/1", "image_size": 256, "count": 2,
- *  "images": [{"name": "a.jpg", "data": "data:image/jpeg;base64,..."}, ...]}
+ *  "images": [{"name": "a.jpg", "data": "data:image/jpeg;base64,...",
+ *              "metadata": {"account": "ana", "date": "2026-12-24", ...}}, ...]}
+ * "metadata" holds every column of the uploaded table, and is left out when there is none.
  */
 
 /**
@@ -134,6 +136,15 @@ class JsonWidget extends BaseWidgetClass {
         return this.source ? this.source.data.filter(r => r.inm_status === 'success') : [];
     }
 
+    /**
+     * Columns that go into "metadata": all of them, except the small preview image,
+     * because "data" already holds a better copy. None for a folder without a table.
+     */
+    metadataColumns() {
+        const names = allColumns(this.source.data).filter(name => name !== 'inm_imgdataurl');
+        return names.some(name => !name.startsWith('inm_')) ? names : [];
+    }
+
     updateSummary(ready, failed) {
         const n = v => v.toLocaleString('en-GB');
         const summary = document.getElementById('readySummary');
@@ -180,6 +191,7 @@ class JsonWidget extends BaseWidgetClass {
         const size = Number(this.element.querySelector('input[name="jsonSize"]:checked').value);
         const source = this.source;
         const rows = this.rows();
+        const columns = this.metadataColumns();
         const images = new Array(rows.length);
         const resizer = new ImageResizer();
         let next = 0, done = 0, failed = 0;
@@ -194,10 +206,14 @@ class JsonWidget extends BaseWidgetClass {
                     const blob = await source.fullSizeImage(row);
                     if (!blob) throw Error('The image is no longer available.');
                     // As text, one record at a time: a single string for a whole collection can be too long
-                    images[i] = JSON.stringify({
+                    const record = {
                         name: row.inm_filename || `image_${i + 1}`,
                         data: await resizer.resize(blob, size)
-                    });
+                    };
+                    if (columns.length) {
+                        record.metadata = Object.fromEntries(columns.map(name => [name, row[name] ?? '']));
+                    }
+                    images[i] = JSON.stringify(record);
                 } catch (error) {
                     failed++;
                     this.events.emit('app:log:add', Utils.createLogEntry('error',
