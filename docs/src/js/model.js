@@ -560,6 +560,16 @@ class FolderDataSource extends BaseDataSource {
     }
 }
 
+/**
+ * The columns of all rows together. The first row alone is not enough: if its image
+ * could not be downloaded, it lacks the columns that ImgNetMaker adds.
+ */
+function allColumns(rows) {
+    const names = new Set();
+    rows.forEach(row => Object.keys(row).forEach(name => names.add(name)));
+    return [...names];
+}
+
 class BaseDataTarget {
     constructor(name, eventBus) {
         this.name = name;
@@ -582,8 +592,10 @@ class DataTargetZip extends BaseDataTarget {
             const zip = dataSource.getZip();
 
             // Add CSV to ZIP
-            const csv = Papa.unparse(dataSource.data);
-            zip.file("images.csv", csv);
+            // Every column of the uploaded table is kept, in its order; ours are added at the end.
+            // As bytes: JSZip can break an emoji when it encodes long text itself.
+            const csv = Papa.unparse(dataSource.data, {columns: allColumns(dataSource.data)});
+            zip.file("images.csv", new TextEncoder().encode(csv));
 
             // Generate and send ZIP
             const content = await zip.generateAsync({type: "blob"});
