@@ -54,7 +54,7 @@ ImgNetMaker is plain HTML, CSS and JavaScript in the [`docs/`](docs/) folder, de
 
 ## Versions
 
-- **v0.3.0-beta (2026)**: the current version. Adds the JSON file for arranging up to 3,000 images visually, and trims YouTube thumbnails.
+- **v0.2.1-beta (2026)**: the current version. The live tool also has updates from December 2026: the JSON file for arranging up to 3,000 images visually, and trimmed YouTube thumbnails.
 - **v0.2.0-beta (2026)**: rebuilt with network building. See [Releases](https://github.com/jannajoceli/imgnetmaker/releases).
 - **v0.1.0-beta (2025)**: the first version, including the image-analysis scripts and notebooks used during the project. Its code remains available in the repository history at commit [`513f395`](https://github.com/jannajoceli/imgnetmaker/tree/513f39531c87b2dcb824c32db061131a0ba697b7).
 
@@ -62,7 +62,7 @@ ImgNetMaker is plain HTML, CSS and JavaScript in the [`docs/`](docs/) folder, de
 
 ImgNetMaker is conceived and led by Janna Joceli Omena (concept, method and interface design). Contributors are acknowledged under the version they worked on.
 
-### Version 2 · v0.2.0-beta to v0.3.0-beta (2026)
+### Version 2 · v0.2.0-beta to v0.2.1-beta (2026)
 
 Rebuilt by Janna Joceli Omena through method-driven vibe coding with Claude (Anthropic). Builds on the Version 1 code base. New in this version:
 
@@ -71,7 +71,7 @@ Rebuilt by Janna Joceli Omena through method-driven vibe coding with Claude (Ant
 * Image downloads from hosts that block other websites (e.g. Pinterest), and from RedNote (Xiaohongshu), including posts with several images.
 * Excel files accepted in all table uploads, including .xlsx files saved as .csv.
 * A redesigned, minimal welcome page and interface.
-* v0.3.0-beta: a JSON file with small copies of the images and their metadata, for arranging up to 3,000 of them in Collective Image Lab; recognition of YouTube Shorts, and trimming of the dark sides and black bars in YouTube thumbnails.
+* Updates in the live tool, December 2026: a JSON file with small copies of the images and their metadata, for arranging up to 3,000 of them in Collective Image Lab; recognition of YouTube Shorts, and trimming of the dark sides and black bars in YouTube thumbnails.
 
 ### Version 1 · v0.1.0-beta (2025)
 
@@ -110,7 +110,7 @@ Participants in the Methods Café Week helped shape the project, including:
 
 If you use ImgNetMaker in your research or teaching, please cite the version you used:
 
-> Omena, J. J., & Jünger, J. (2026). *ImgNetMaker* (Version v0.3.0-beta) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25212570
+> Omena, J. J., & Jünger, J. (2026). *ImgNetMaker* (Version v0.2.1-beta) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25212570
 
 This DOI covers all versions and opens the latest one. Each version also has its own DOI, listed on that page (v0.2.1-beta: https://doi.org/10.5281/zenodo.25213924).
 
