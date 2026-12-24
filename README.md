@@ -22,7 +22,7 @@ Sample data for each path is in [`network-building-data-sample/`](network-buildi
 
 ## Arranging the images visually
 
-After either of the first two paths, **Download JSON file** gives one file with a small copy of every image as a data URL (512, 256 or 128 px), together with every column of the table you uploaded (`metadata`). It opens in [Collective Image Lab](https://jannajoceli.github.io/collective-image-lab/), which arranges up to 3,000 images by similarity, content or hue, or in any tool that reads data URLs:
+After either of the first two paths, **Download JSON file** gives one file with a small copy of every image as a data URL (512, 256 or 128 px), together with every column of the table you uploaded (`metadata`). It opens in [Collective Image Lab](https://jannajoceli.github.io/collective-image-lab/), which arranges up to 3,000 images by similarity, content, hue or metadata, or in any tool that reads data URLs:
 
 ```json
 {"format": "image-data-urls/1", "image_size": 256, "count": 1, "images": [{"name": "a.jpg", "data": "data:image/jpeg;base64,...", "metadata": {"account": "ana", "date": "2026-12-24"}}]}
